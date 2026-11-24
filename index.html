@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tableau de bord MSP Vaccinées — FEMAS Hauts-de-France</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💉</text></svg>">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --color-fg: #1d2327; --color-fg-muted: #5b666d; --color-bg: #f6f8f8; --color-panel: #ffffff; --color-border-line: #dde4e6;
+  --color-ok: #2e8b57; --color-warn: #c98a00; --color-bad: #c2413a;
+  --font-anthropic-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-anthropic-serif: Georgia, "Times New Roman", serif;
+  --cds-font-size-caption: 0.82rem; --cds-font-size-body: 0.95rem; --cds-font-size-heading: 1.15rem; --cds-font-size-title: 1.7rem; --cds-font-weight-medium: 600;
+  --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 12px; --cds-gap-lg: 18px; --cds-gap-xl: 28px;
+  --cds-pad-xs: 4px; --cds-pad-sm: 8px; --cds-pad-md: 12px; --cds-pad-lg: 16px; --cds-radius: 8px;
+  --cds-chart-grid: #e3e8ea; --cds-chart-axis: #9aa6ab; --cds-chart-muted: #c3ccd0; --cds-text-secondary: #5b666d;
+  --cds-surface-popover: #ffffff; --cds-border: #dde4e6; --cds-shadow-popover: 0 4px 14px rgba(0,0,0,.12);
+}
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark;
+    --color-fg: #e8eced; --color-fg-muted: #a3adb2; --color-bg: #121617; --color-panel: #1b2123; --color-border-line: #2e373a;
+    --color-ok: #5cc28a; --color-warn: #e6b23a; --color-bad: #ef7a72;
+    --cds-chart-grid: #2b3437; --cds-chart-axis: #6c787d; --cds-chart-muted: #4a5559; --cds-text-secondary: #a3adb2;
+    --cds-surface-popover: #232a2d; --cds-border: #2e373a; }
+}
+* { box-sizing: border-box; }
+html { height: 100%; scroll-padding-top: env(safe-area-inset-top, 0px); }
+body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-family: var(--font-anthropic-sans); line-height: 1.45;
+  padding: calc(20px + env(safe-area-inset-top, 0px)) 16px calc(32px + env(safe-area-inset-bottom, 0px)); }
+.mv { max-width: 1180px; margin: 0 auto; }
+img { max-width: 100%; }
+.dash-select, .dash-input { font: inherit; font-size: var(--cds-font-size-body); color: var(--color-fg); background-color: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 6px 10px; min-height: 36px; }
+textarea.dash-input { resize: vertical; }
+.mv-import { border: 2px dashed var(--mv-teal, #2FA9B0); }
+.mv-import-row { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); align-items: center; margin-top: var(--cds-gap-sm); }
+.mv-file { font-size: var(--cds-font-size-caption); }
+.mv-statut { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+</style>
+</head>
+<body>
+<style>
+.mv { --mv-teal: #2FA9B0; --mv-teal-strong: #1E8A92; --mv-teal-deep: #176670; --mv-teal-soft: color-mix(in srgb, #3BBAC2 16%, transparent); --mv-yellow: #EEDD4E; --mv-blue: #2657F1;
+  display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+@media (prefers-color-scheme: dark) { .mv { --mv-teal-strong: #5CC9D0; } }
+.mv-hero { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-lg) var(--cds-gap-xl); background-color: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: calc(var(--cds-radius) * 2); padding: var(--cds-pad-lg); overflow: hidden; }
+.mv-hero::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: linear-gradient(90deg, var(--mv-teal) 0%, var(--mv-teal) 55%, var(--mv-yellow) 55%, var(--mv-yellow) 80%, var(--mv-blue) 80%); }
+.mv-plaque { background-color: #ffffff; border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); display: flex; align-items: center; gap: var(--cds-gap-lg); flex-wrap: wrap; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.mv-logo-mspv { height: 96px; width: auto; max-width: 100%; display: block; }
+.mv-logo-femas { height: 52px; width: auto; max-width: 100%; display: block; }
+.mv-hero-text { flex: 1 1 320px; min-width: 0; }
+.mv-hero .mv-sub { color: var(--mv-teal-strong); font-weight: var(--cds-font-weight-medium); letter-spacing: 0.02em; }
+.mv-hero h1 { margin-top: 4px; }
+.mv-hero h1 em { font-style: normal; color: var(--mv-teal-strong); }
+.mv-hero .mv-lead b { color: var(--mv-teal-strong); }
+.mv section > h2, .mv-panel > h2 { display: flex; align-items: center; gap: 10px; }
+.mv section > h2::before { content: ""; width: 5px; height: 1.1em; border-radius: 3px; background: linear-gradient(180deg, var(--mv-teal), var(--mv-yellow)); flex: none; }
+.mv-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--cds-gap-md); border-top: 1px solid var(--color-border-line); padding-top: var(--cds-pad-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.mv-tagline { font-family: var(--font-anthropic-serif); font-style: italic; font-size: var(--cds-font-size-body); color: var(--color-fg); background-image: linear-gradient(transparent 62%, color-mix(in srgb, var(--mv-yellow) 60%, transparent) 62%); padding: 0 2px; }
+.mv h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: calc(var(--cds-font-size-title) * 1.15); line-height: 1.15; margin: 0; }
+.mv h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.mv-sub, .mv-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0; }
+.mv-lead { margin: var(--cds-gap-sm) 0 0; font-size: var(--cds-font-size-body); }
+.mv-lead b { font-variant-numeric: tabular-nums; }
+.mv-nav { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); }
+.mv-nav button, .mv-btn { font: inherit; font-size: var(--cds-font-size-caption); background-color: var(--color-panel); color: var(--color-fg); border: 1px solid var(--color-border-line); border-radius: 999px; padding: var(--cds-pad-xs) var(--cds-pad-md); cursor: pointer; transition: background-color .15s, border-color .15s; }
+.mv-nav button:hover, .mv-btn:hover { background-color: var(--mv-teal-soft); border-color: var(--mv-teal); }
+.mv-filters { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: end; }
+.mv-filters label { display: flex; flex-direction: column; gap: 2px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.mv-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-md); }
+.mv-card { background-color: var(--color-panel); border: 1px solid var(--color-border-line); border-top: 4px solid var(--mv-teal); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-height: 96px; }
+.mv-card .mv-big { color: var(--mv-teal-strong); }
+.mv-card.mv-alert { border-top-color: var(--color-warn); }
+.mv-card-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.mv-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 2.1rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.mv-card-foot { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.mv-card.mv-alert .mv-big { color: var(--color-warn); }
+.mv-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--cds-gap-lg); }
+.mv-panel { background-color: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); }
+.mv-bars { display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-height: 120px; margin-top: var(--cds-gap-sm); }
+.mv-bar { display: grid; grid-template-columns: minmax(90px, 38%) 1fr auto; gap: var(--cds-gap-sm); align-items: center; font-size: var(--cds-font-size-caption); }
+.mv-bar-label { overflow-wrap: anywhere; }
+.mv-track { position: relative; height: 16px; background-color: color-mix(in srgb, var(--cds-chart-grid) 60%, transparent); border-radius: 3px; overflow: hidden; }
+.mv-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; }
+.mv-fill.mv-back { background-color: color-mix(in srgb, var(--mv-teal) 28%, transparent); }
+.mv-val { font-variant-numeric: tabular-nums; min-width: 2.5em; text-align: right; }
+.mv-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-xs); }
+.mv-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.mv-sw-back { background-color: color-mix(in srgb, var(--mv-teal) 28%, transparent); }
+.mv-sw-ok { background-color: color-mix(in srgb, var(--color-ok) 30%, transparent); }
+.mv-sw-part { background-color: color-mix(in srgb, var(--color-warn) 30%, transparent); }
+.mv-sw-non { background-color: color-mix(in srgb, var(--color-bad) 22%, transparent); }
+.mv-scroll { overflow-x: auto; }
+.mv-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); }
+.mv-table th { text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: bottom; }
+.mv-table td { padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+.mv-table tbody tr { cursor: pointer; }
+.mv-table tbody tr:hover td { background-color: color-mix(in srgb, var(--color-fg) 5%, transparent); }
+.mv-table tr.mv-sel td { background-color: color-mix(in srgb, var(--color-fg) 9%, transparent); }
+.mv-heat td.mv-c { text-align: center; white-space: nowrap; }
+.mv-c.ok { background-color: color-mix(in srgb, var(--color-ok) 30%, transparent); }
+.mv-c.partiel { background-color: color-mix(in srgb, var(--color-warn) 30%, transparent); }
+.mv-c.non { background-color: color-mix(in srgb, var(--color-bad) 22%, transparent); color: var(--color-fg-muted); }
+.mv-badge { display: inline-block; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--color-border-line); white-space: nowrap; }
+.mv-late { color: var(--color-bad); font-weight: var(--cds-font-weight-medium); }
+.mv-toolbar { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); align-items: center; justify-content: space-between; margin: var(--cds-gap-sm) 0; font-size: var(--cds-font-size-caption); }
+.mv-fiche dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--cds-gap-sm) var(--cds-gap-lg); margin: var(--cds-gap-md) 0 0; }
+.mv-fiche dl > div { display: flex; flex-direction: column; gap: 2px; }
+.mv-fiche dt { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.mv-fiche dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.mv-fiche .mv-wide { grid-column: 1 / -1; }
+.mv-fiche h3 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-heading); margin: 0; }
+.mv details summary { cursor: pointer; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.mv details p, .mv details li { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.mv-map { position: relative; width: 100%; min-height: 320px; }
+.mv-map svg { display: block; width: 100%; height: auto; }
+.mv-map .mv-dept { fill: var(--mv-teal-soft); stroke: var(--cds-chart-axis); stroke-width: 0.8; }
+.mv-map .mv-dept-label { fill: var(--cds-text-secondary); font-size: 11px; text-anchor: middle; pointer-events: none; }
+.mv-map circle { stroke: var(--color-bg); stroke-width: 1.5; cursor: pointer; }
+.mv-map circle:focus { outline: none; stroke: var(--color-fg); stroke-width: 2; }
+.mv-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); max-width: 240px; }
+.mv-tip span { display: block; color: var(--cds-text-secondary); }
+.mv-form { display: flex; flex-direction: column; gap: var(--cds-gap-lg); }
+.mv-ae-head { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--cds-gap-md); }
+.mv-ae-head label, .mv-lib { display: flex; flex-direction: column; gap: 4px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.mv-axe { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md) var(--cds-pad-lg); margin: 0; display: flex; flex-direction: column; gap: var(--cds-gap-md); min-width: 0; }
+.mv-axe legend { font-weight: var(--cds-font-weight-medium); padding: 0 var(--cds-pad-xs); color: var(--mv-teal-strong); }
+.mv-axe-score { font-weight: 400; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; margin-left: var(--cds-gap-sm); }
+.mv-q-titre { margin: 0; font-weight: var(--cds-font-weight-medium); }
+.mv-q .mv-note { margin: 2px 0 var(--cds-gap-xs); }
+.mv-opts { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); }
+.mv-opt { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); cursor: pointer; }
+.mv-opt:has(input:checked) { border-color: var(--mv-teal); background-color: var(--mv-teal-soft); }
+.mv-opt input { accent-color: var(--mv-teal-deep); }
+.mv-ae-bar { box-shadow: 0 -6px 12px -10px rgba(0,0,0,.25); display: flex; flex-wrap: wrap; gap: var(--cds-gap-lg); align-items: end; justify-content: space-between; position: sticky; bottom: 0; background-color: var(--color-panel); border-top: 1px solid var(--color-border-line); padding: var(--cds-pad-md) 0; }
+.mv-ae-bar > div { display: flex; flex-direction: column; gap: 2px; }
+.mv-sur { font-size: var(--cds-font-size-body); color: var(--color-fg-muted); }
+.mv-ae-niveau { font-size: var(--cds-font-size-heading); font-variant-numeric: tabular-nums; }
+.mv-btn-main { background-color: var(--mv-teal-deep); color: #ffffff; border-color: var(--mv-teal-deep); font-weight: var(--cds-font-weight-medium); padding: var(--cds-pad-sm) var(--cds-pad-lg); font-size: var(--cds-font-size-body); }
+.mv-msg { margin: 0; font-size: var(--cds-font-size-caption); }
+.mv-ok { color: var(--color-ok); } .mv-err { color: var(--color-bad); }
+.mv-num { text-align: right; font-variant-numeric: tabular-nums; } .mv-strong { font-weight: var(--cds-font-weight-medium); }
+.mv-bilan { margin-top: var(--cds-gap-lg); }
+.mv-bilan h3 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-heading); margin: 0; }
+.mv-bilan h4 { margin: var(--cds-gap-lg) 0 var(--cds-gap-xs); font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
+.mv-bilan dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--cds-gap-sm) var(--cds-gap-lg); margin: 0; }
+.mv-bilan dt { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.mv-bilan dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.mv-bilan .mv-wide { grid-column: 1 / -1; }
+.mv-pts { font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); }
+@media print { .mv-nav, .mv-filters { display: none; } .mv-scroll { overflow: visible; } }
+</style>
+
+<div class="mv">
+  <header id="entete" class="mv-hero">
+    <div class="mv-plaque">
+      <img class="mv-logo-mspv" src="logo_msp_vaccinees.png" alt="MSP Vaccinées – Je pense à moi et aux autres, je suis vacciné">
+      <img class="mv-logo-femas" src="logo_femas_hdf.png" alt="FEMAS Hauts-de-France – avec l’exercice coordonné">
+    </div>
+    <div class="mv-hero-text">
+      <p class="mv-sub">FEMAS Hauts-de-France · suivi 2026</p>
+      <h1>Tableau de bord <em>MSP Vaccinées</em></h1>
+      <p class="mv-lead" data-read lang="fr"><b data-draw="kpi" data-source="kpis" data-field="msp_engagees" data-row="0">—</b> MSP engagées dans la démarche, dont <b data-draw="kpi" data-source="kpis" data-field="evaluees" data-row="0">—</b> auto-évaluées et <b data-draw="kpi" data-source="kpis" data-field="actions" data-row="0">—</b> avec des actions mises en place. <b data-draw="kpi" data-source="kpis" data-field="relances_retard" data-row="0">—</b> relance(s) programmée(s) sont dépassées sans rencontre depuis.</p>
+    </div>
+  </header>
+
+  <section id="donnees" class="mv-panel mv-import">
+    <h2>Données du suivi</h2>
+    <p class="mv-note">Pour protéger les coordonnées des référents, aucune donnée de suivi n’est publiée sur ce site. Importez l’export Excel de la liste SharePoint « Suivi MSPV » (Exporter → Exporter vers Excel ou CSV) : le fichier est lu dans votre navigateur et n’est envoyé nulle part. Il est gardé sur cet ordinateur jusqu’à ce que vous cliquiez sur « Oublier ».</p>
+    <div class="mv-import-row">
+      <label class="mv-btn" for="fichier-suivi">Importer l’export SharePoint</label>
+      <input type="file" id="fichier-suivi" accept=".xlsx,.xls,.csv" class="mv-file" hidden>
+      <button type="button" class="mv-btn" id="oublier-suivi">Oublier les données</button>
+      <span class="mv-statut" id="statut-suivi">Aucune donnée importée.</span>
+    </div>
+  </section>
+
+  <nav class="mv-nav" id="sommaire" aria-label="Aller à">
+    <button type="button" data-goto="chiffres">Chiffres clés</button>
+    <button type="button" data-goto="niveaux">Niveaux</button>
+    <button type="button" data-goto="actions">Campagnes et actions</button>
+    <button type="button" data-goto="territoires">Territoires</button>
+    <button type="button" data-goto="carte">Carte</button>
+    <button type="button" data-goto="engagement">MSP par MSP</button>
+    <button type="button" data-goto="relances">Relances</button>
+    <button type="button" data-goto="autoevaluation">Auto-évaluation</button>
+    <button type="button" data-goto="historique">Historique</button>
+  </nav>
+
+  <div class="mv-filters" id="filtres">
+    <label>Département
+      <select class="dash-select" data-draw="f-departement" aria-label="Département" data-source="msp"></select>
+    </label>
+    <label>CPAM
+      <select class="dash-select" data-draw="f-cpam" aria-label="CPAM" data-source="msp"></select>
+    </label>
+    <label>Niveau d’auto-évaluation
+      <select class="dash-select" id="f-niveau" aria-label="Niveau d’auto-évaluation">
+        <option value="">Tous les niveaux</option>
+        <option>Structure engagée</option>
+        <option>Acteur vaccinal</option>
+        <option>Pilier prévention</option>
+        <option>Sentinelle santé</option>
+        <option>Non évaluée</option>
+      </select>
+    </label>
+    <button type="button" class="mv-btn" id="f-reset">Réinitialiser</button>
+  </div>
+
+  <section id="chiffres">
+    <h2>Chiffres clés</h2>
+    <div class="mv-cards">
+      <div class="mv-card" id="carte-engagees"><span class="mv-card-label">MSP engagées</span><span class="mv-big" data-draw="kpi" data-source="kpis" data-field="msp_engagees" data-row="0">—</span><span class="mv-card-foot">convention MSPV</span></div>
+      <div class="mv-card" id="carte-evaluees"><span class="mv-card-label">Auto-évaluées</span><span class="mv-big" data-draw="kpi" data-source="kpis" data-field="evaluees" data-row="0">—</span><span class="mv-card-foot"><span data-draw="kpi" data-source="kpis" data-field="part_evaluees" data-row="0">—</span> % des MSP engagées</span></div>
+      <div class="mv-card" id="carte-projet"><span class="mv-card-label">Vaccination au projet de santé</span><span class="mv-big" data-draw="kpi" data-source="kpis" data-field="projet_sante" data-row="0">—</span><span class="mv-card-foot">MSP</span></div>
+      <div class="mv-card" id="carte-actions"><span class="mv-card-label">Actions mises en place</span><span class="mv-big" data-draw="kpi" data-source="kpis" data-field="actions" data-row="0">—</span><span class="mv-card-foot">MSP</span></div>
+      <div class="mv-card" id="carte-referent"><span class="mv-card-label">Référent qualité désigné</span><span class="mv-big" data-draw="kpi" data-source="kpis" data-field="referent" data-row="0">—</span><span class="mv-card-foot">MSP</span></div>
+      <div class="mv-card" id="carte-relances"><span class="mv-card-label">Relances dépassées</span><span class="mv-big" data-draw="kpi" data-source="kpis" data-field="relances_retard" data-row="0">—</span><span class="mv-card-foot">date passée, pas de rencontre depuis</span></div>
+    </div>
+  </section>
+
+  <section id="niveaux">
+    <h2>Où en sont les MSP du réseau ?</h2>
+    <p class="mv-note">Répartition par niveau d’auto-évaluation, de « Structure engagée » à « Sentinelle santé ». Cliquez sur une barre pour filtrer la page sur ce niveau.</p>
+    <div class="mv-panel"><div class="mv-bars" data-draw="bars-niveaux" data-source="niveaux"></div></div>
+  </section>
+
+  <section id="actions">
+    <h2>Campagnes et actions</h2>
+    <div class="mv-two">
+      <div class="mv-panel" id="bloc-campagnes">
+        <h2>Campagnes vaccinales mises en place</h2>
+        <p class="mv-note">Nombre de MSP par thème (une MSP peut en mener plusieurs).</p>
+        <div class="mv-bars" data-draw="bars-campagnes" data-source="campagnes"></div>
+      </div>
+      <div class="mv-panel" id="bloc-types">
+        <h2>Type d’actions</h2>
+        <p class="mv-note">Essentielle, durable ou pérenne, tel que saisi dans le suivi.</p>
+        <div class="mv-bars" data-draw="bars-types" data-source="types"></div>
+      </div>
+      <div class="mv-panel" id="bloc-formes">
+        <h2>Professionnels formés</h2>
+        <p class="mv-note">Part de l’équipe formée à la vaccination.</p>
+        <div class="mv-bars" data-draw="bars-formes" data-source="formes"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="territoires">
+    <h2>Engagement par département</h2>
+    <p class="mv-note">Barre claire : MSP engagées. Barre foncée : MSP auto-évaluées.</p>
+    <div class="mv-panel">
+      <div class="mv-bars" data-draw="bars-territoires" data-source="territoires"></div>
+      <div class="mv-legend"><span><span class="mv-sw mv-sw-back"></span>MSP engagées</span><span><span class="mv-sw" data-draw="sw-main"></span>Auto-évaluées</span></div>
+    </div>
+  </section>
+
+  <section id="carte">
+    <h2>Carte des MSP engagées</h2>
+    <p class="mv-note">Chaque point est une MSP, placée au centre de sa commune et colorée selon son niveau d’auto-évaluation. Survolez un point pour voir la MSP, cliquez pour ouvrir sa fiche. Les filtres de la page s’appliquent à la carte.</p>
+    <div class="mv-panel">
+      <div class="mv-map" data-draw="carte" data-source="carte_points contours"></div>
+      <div class="mv-legend">
+        <span><span class="mv-sw" data-draw="sw-niveau" data-niveau="Structure engagée"></span>Structure engagée</span>
+        <span><span class="mv-sw" data-draw="sw-niveau" data-niveau="Acteur vaccinal"></span>Acteur vaccinal</span>
+        <span><span class="mv-sw" data-draw="sw-niveau" data-niveau="Pilier prévention"></span>Pilier prévention</span>
+        <span><span class="mv-sw" data-draw="sw-niveau" data-niveau="Sentinelle santé"></span>Sentinelle santé</span>
+        <span><span class="mv-sw" data-draw="sw-niveau" data-niveau=""></span>Non évaluée</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="engagement">
+    <h2>Où en est chaque MSP ?</h2>
+    <p class="mv-note">Une ligne par MSP, triées par niveau puis par nombre de critères acquis. Cliquez sur une ligne pour ouvrir la fiche de la MSP.</p>
+    <div class="mv-toolbar">
+      <label><input type="checkbox" id="masquer-non-evaluees"> Masquer les MSP non évaluées</label>
+      <div class="mv-legend"><span><span class="mv-sw mv-sw-ok"></span>Acquis</span><span><span class="mv-sw mv-sw-part"></span>Partiel</span><span><span class="mv-sw mv-sw-non"></span>Non acquis</span></div>
+    </div>
+    <div class="mv-scroll">
+      <table class="mv-table mv-heat" data-source="selection" data-row-key="finess">
+        <thead><tr>
+          <th data-field="msp">MSP</th>
+          <th data-field="departement">Département</th>
+          <th data-field="niveau">Niveau</th>
+          <th data-field="referent_qualite">Référent qualité</th>
+          <th data-field="vacc_projet_sante">Projet de santé</th>
+          <th data-field="campagnes">Campagne</th>
+          <th data-field="actions_en_place">Actions en place</th>
+          <th data-field="pros_formes">Pros formés</th>
+          <th data-field="implication_usagers">Usagers impliqués</th>
+          <th data-field="comite_usagers">Comité d’usagers</th>
+        </tr></thead>
+        <tbody data-draw="engagement"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="fiche" class="mv-panel mv-fiche">
+    <h2>Fiche MSP</h2>
+    <p class="mv-note" id="fiche-vide">Cliquez sur une MSP dans le tableau ci-dessus ou dans les relances pour afficher sa fiche.</p>
+    <div id="fiche-contenu" hidden>
+      <h3 data-draw="fv" data-field="msp">—</h3>
+      <dl>
+        <div><dt>FINESS</dt><dd data-draw="fv" data-field="finess">—</dd></div>
+        <div><dt>Commune · département</dt><dd><span data-draw="fv" data-field="ville">—</span> · <span data-draw="fv" data-field="departement">—</span></dd></div>
+        <div><dt>CPAM de rattachement</dt><dd data-draw="fv" data-field="cpam">—</dd></div>
+        <div><dt>Logiciel (SI)</dt><dd data-draw="fv" data-field="si">—</dd></div>
+        <div><dt>Entrée dans MSPV</dt><dd data-draw="fv" data-field="annee_entree">—</dd></div>
+        <div><dt>IPA / Asalée</dt><dd data-draw="fv" data-field="ipa_asalee">—</dd></div>
+        <div><dt>Autres labels</dt><dd data-draw="fv" data-field="autres_labels">—</dd></div>
+        <div><dt>Niveau d’auto-évaluation</dt><dd data-draw="fv" data-field="niveau">—</dd></div>
+        <div><dt>Date d’auto-évaluation</dt><dd data-draw="fv" data-field="date_auto_eval">—</dd></div>
+        <div><dt>Campagnes vaccinales</dt><dd data-draw="fv" data-field="campagnes">—</dd></div>
+        <div><dt>Type d’actions</dt><dd data-draw="fv" data-field="type_actions">—</dd></div>
+        <div><dt>Date de l’action</dt><dd data-draw="fv" data-field="date_action">—</dd></div>
+        <div><dt>SIP</dt><dd data-draw="fv" data-field="sip">—</dd></div>
+        <div><dt>Professionnels formés</dt><dd data-draw="fv" data-field="pros_formes">—</dd></div>
+        <div><dt>Évaluation du budget (€)</dt><dd data-draw="fv" data-field="budget">—</dd></div>
+        <div><dt>Dernière rencontre</dt><dd data-draw="fv" data-field="derniere_rencontre">—</dd></div>
+        <div><dt>Date de relance</dt><dd data-draw="fv" data-field="date_relance">—</dd></div>
+        <div class="mv-wide"><dt>Référents</dt><dd data-draw="fv" data-field="referents">—</dd></div>
+        <div><dt>Mail</dt><dd data-draw="fv" data-field="mail">—</dd></div>
+        <div><dt>Téléphone</dt><dd data-draw="fv" data-field="telephone">—</dd></div>
+        <div><dt>Dossier Plexus</dt><dd><a data-draw="fv-lien" data-field="plexus" target="_blank" rel="noopener">—</a></dd></div>
+        <div class="mv-wide"><dt>Pistes d’amélioration</dt><dd data-draw="fv" data-field="pistes">—</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="relances">
+    <h2>Relances</h2>
+    <p class="mv-note">Toutes les dates de relance saisies dans le suivi. En rouge : date passée sans rencontre enregistrée depuis. Cliquez sur une ligne pour ouvrir la fiche.</p>
+    <div class="mv-scroll">
+      <table class="mv-table" data-source="relances" data-row-key="finess">
+        <thead><tr>
+          <th data-field="statut">Statut</th>
+          <th data-field="date_relance">Relance prévue</th>
+          <th data-field="msp">MSP</th>
+          <th data-field="departement">Département</th>
+          <th data-field="derniere_rencontre">Dernière rencontre</th>
+          <th data-field="referents">Référents</th>
+          <th data-field="telephone">Téléphone</th>
+        </tr></thead>
+        <tbody data-draw="relances"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="autoevaluation">
+    <h2>Auto-évaluation MSP Vaccinée</h2>
+    <p class="mv-note">Reprend la grille MSP Vaccinée : 26 critères répartis en 4 axes, notés de 26 à 103 points. Le score et le niveau se calculent au fil des réponses. Une auto-évaluation par MSP et par année : enregistrer à nouveau la même année remplace la précédente.</p>
+    <form class="mv-form mv-panel" id="ae-form" novalidate>
+      <div class="mv-ae-head">
+        <label>MSP<select class="dash-select" data-draw="ae-msp" name="finess" aria-label="MSP" data-source="msp"></select></label>
+        <label>Année<input class="dash-input" type="number" name="annee" min="2024" max="2035" value="2026"></label>
+        <label>Date de remplissage<input class="dash-input" type="date" name="date_remplissage" min="2024-01-01" max="2035-12-31"></label>
+        <label>Personne remplissant l’auto-évaluation<input class="dash-input" type="text" name="rempli_par" autocomplete="off"></label>
+      </div>
+      <fieldset class="mv-axe" id="ae-axe-pilotage">
+        <legend>Pilotage du projet et engagement <span class="mv-axe-score"><span data-draw="ae-score" data-axe="pilotage">—</span> / 28</span></legend>
+        <div class="mv-q" id="ae-c01"><p class="mv-q-titre">Gouvernance</p><p class="mv-note">Présence de référents actifs et moteurs</p><div class="mv-opts" role="radiogroup" aria-label="Gouvernance"><label class="mv-opt"><input type="radio" name="c01" value="1" data-axe="pilotage"><span>Aucun référent</span></label><label class="mv-opt"><input type="radio" name="c01" value="2" data-axe="pilotage"><span>Référents désignés mais non actifs</span></label><label class="mv-opt"><input type="radio" name="c01" value="3" data-axe="pilotage"><span>Référents actifs ponctuellement</span></label><label class="mv-opt"><input type="radio" name="c01" value="4" data-axe="pilotage"><span>Référents impliqués et en lien avec l’équipe</span></label><label class="mv-opt"><input type="radio" name="c01" value="5" data-axe="pilotage"><span>Référents très actifs et moteurs du projet</span></label></div></div>
+        <div class="mv-q" id="ae-c02"><p class="mv-q-titre">Réunions dédiées</p><p class="mv-note">Des réunions sont organisées régulièrement</p><div class="mv-opts" role="radiogroup" aria-label="Réunions dédiées"><label class="mv-opt"><input type="radio" name="c02" value="1" data-axe="pilotage"><span>Aucune réunion</span></label><label class="mv-opt"><input type="radio" name="c02" value="2" data-axe="pilotage"><span>Réunions irrégulières</span></label><label class="mv-opt"><input type="radio" name="c02" value="3" data-axe="pilotage"><span>Réunions régulières et actives dans un plan d’action</span></label></div></div>
+        <div class="mv-q" id="ae-c03"><p class="mv-q-titre">Intégration dans le projet de santé</p><p class="mv-note">La thématique vaccination est inscrite dans le projet de santé de la MSP</p><div class="mv-opts" role="radiogroup" aria-label="Intégration dans le projet de santé"><label class="mv-opt"><input type="radio" name="c03" value="1" data-axe="pilotage"><span>Non</span></label><label class="mv-opt"><input type="radio" name="c03" value="2" data-axe="pilotage"><span>Oui</span></label></div></div>
+        <div class="mv-q" id="ae-c04"><p class="mv-q-titre">Investissement de l’équipe</p><p class="mv-note">L’ensemble de l’équipe de la MSP est investi sur la thématique vaccination</p><div class="mv-opts" role="radiogroup" aria-label="Investissement de l’équipe"><label class="mv-opt"><input type="radio" name="c04" value="1" data-axe="pilotage"><span>Pas du tout</span></label><label class="mv-opt"><input type="radio" name="c04" value="2" data-axe="pilotage"><span>Bof pas vraiment</span></label><label class="mv-opt"><input type="radio" name="c04" value="3" data-axe="pilotage"><span>Plutôt oui</span></label><label class="mv-opt"><input type="radio" name="c04" value="4" data-axe="pilotage"><span>Toujours</span></label></div></div>
+        <div class="mv-q" id="ae-c05"><p class="mv-q-titre">Suivi pluridisciplinaire</p><p class="mv-note">Évocation du statut vaccinal lors du suivi de patients complexes en RCP</p><div class="mv-opts" role="radiogroup" aria-label="Suivi pluridisciplinaire"><label class="mv-opt"><input type="radio" name="c05" value="1" data-axe="pilotage"><span>Aucun suivi</span></label><label class="mv-opt"><input type="radio" name="c05" value="2" data-axe="pilotage"><span>Suivi par un seul professionnel</span></label><label class="mv-opt"><input type="radio" name="c05" value="3" data-axe="pilotage"><span>Suivi coordonné par deux professionnels</span></label><label class="mv-opt"><input type="radio" name="c05" value="4" data-axe="pilotage"><span>Suivi par plusieurs professionnels avec échanges</span></label><label class="mv-opt"><input type="radio" name="c05" value="5" data-axe="pilotage"><span>Suivi structuré avec réunions et synthèses régulières</span></label></div></div>
+        <div class="mv-q" id="ae-c06"><p class="mv-q-titre">Outils et procédures</p><p class="mv-note">Des outils ou procédures spécifique à la vaccination sont intégrés dans la pratique courante</p><div class="mv-opts" role="radiogroup" aria-label="Outils et procédures"><label class="mv-opt"><input type="radio" name="c06" value="1" data-axe="pilotage"><span>Aucun outil</span></label><label class="mv-opt"><input type="radio" name="c06" value="2" data-axe="pilotage"><span>Outils disponibles mais non utilisés</span></label><label class="mv-opt"><input type="radio" name="c06" value="3" data-axe="pilotage"><span>Utilisation occasionnelle</span></label><label class="mv-opt"><input type="radio" name="c06" value="4" data-axe="pilotage"><span>Utilisation régulière</span></label><label class="mv-opt"><input type="radio" name="c06" value="5" data-axe="pilotage"><span>Outils intégrés dans la pratique courante</span></label></div></div>
+        <div class="mv-q" id="ae-c07"><p class="mv-q-titre">Professionnels formés</p><p class="mv-note">Toute l’équipe est formée sur la thématique de la vaccination</p><div class="mv-opts" role="radiogroup" aria-label="Professionnels formés"><label class="mv-opt"><input type="radio" name="c07" value="1" data-axe="pilotage"><span>Aucun</span></label><label class="mv-opt"><input type="radio" name="c07" value="2" data-axe="pilotage"><span>1 à 2 formés</span></label><label class="mv-opt"><input type="radio" name="c07" value="3" data-axe="pilotage"><span>3 à 5 formés</span></label><label class="mv-opt"><input type="radio" name="c07" value="4" data-axe="pilotage"><span>Toute l’équipe</span></label></div></div>
+      </fieldset>
+      <fieldset class="mv-axe" id="ae-axe-actions">
+        <legend>Actions de prévention et communication <span class="mv-axe-score"><span data-draw="ae-score" data-axe="actions">—</span> / 30</span></legend>
+        <div class="mv-q" id="ae-c08"><p class="mv-q-titre">Nombre d’actions</p><p class="mv-note">Au moins une action est mise en place par an sur la vaccination</p><div class="mv-opts" role="radiogroup" aria-label="Nombre d’actions"><label class="mv-opt"><input type="radio" name="c08" value="1" data-axe="actions"><span>Aucune</span></label><label class="mv-opt"><input type="radio" name="c08" value="2" data-axe="actions"><span>1 action par an</span></label><label class="mv-opt"><input type="radio" name="c08" value="3" data-axe="actions"><span>2 à 3 actions par an</span></label><label class="mv-opt"><input type="radio" name="c08" value="4" data-axe="actions"><span>4 à 5 actions par an</span></label><label class="mv-opt"><input type="radio" name="c08" value="5" data-axe="actions"><span>Plus de 5 actions par an</span></label></div></div>
+        <div class="mv-q" id="ae-c09"><p class="mv-q-titre">Types d’actions</p><p class="mv-note">La mise en place d’actions pérennes est privilégiée</p><div class="mv-opts" role="radiogroup" aria-label="Types d’actions"><label class="mv-opt"><input type="radio" name="c09" value="1" data-axe="actions"><span>Pas du tout</span></label><label class="mv-opt"><input type="radio" name="c09" value="2" data-axe="actions"><span>Bof pas vraiment</span></label><label class="mv-opt"><input type="radio" name="c09" value="3" data-axe="actions"><span>Plutôt oui</span></label><label class="mv-opt"><input type="radio" name="c09" value="4" data-axe="actions"><span>Toujours</span></label></div></div>
+        <div class="mv-q" id="ae-c10"><p class="mv-q-titre">Communications auprès des acteurs du territoire</p><p class="mv-note">Les actions vaccinations sont communiquées auprès des acteurs du territoire</p><div class="mv-opts" role="radiogroup" aria-label="Communications auprès des acteurs du territoire"><label class="mv-opt"><input type="radio" name="c10" value="1" data-axe="actions"><span>Pas du tout</span></label><label class="mv-opt"><input type="radio" name="c10" value="2" data-axe="actions"><span>Bof pas vraiment</span></label><label class="mv-opt"><input type="radio" name="c10" value="3" data-axe="actions"><span>Plutôt oui</span></label><label class="mv-opt"><input type="radio" name="c10" value="4" data-axe="actions"><span>Toujours</span></label></div></div>
+        <div class="mv-q" id="ae-c11"><p class="mv-q-titre">Utilisations des réseaux sociaux</p><p class="mv-note">La MSP utilise les réseaux sociaux pour communiquer sur ses actions vaccination</p><div class="mv-opts" role="radiogroup" aria-label="Utilisations des réseaux sociaux"><label class="mv-opt"><input type="radio" name="c11" value="1" data-axe="actions"><span>Pas du tout</span></label><label class="mv-opt"><input type="radio" name="c11" value="2" data-axe="actions"><span>Bof pas vraiment</span></label><label class="mv-opt"><input type="radio" name="c11" value="3" data-axe="actions"><span>Plutôt oui</span></label><label class="mv-opt"><input type="radio" name="c11" value="4" data-axe="actions"><span>Toujours</span></label></div></div>
+        <div class="mv-q" id="ae-c12"><p class="mv-q-titre">Communication auprès de la patientèle</p><p class="mv-note">Les actions vaccinations sont communiquées auprès de la patientèle</p><div class="mv-opts" role="radiogroup" aria-label="Communication auprès de la patientèle"><label class="mv-opt"><input type="radio" name="c12" value="1" data-axe="actions"><span>Pas du tout</span></label><label class="mv-opt"><input type="radio" name="c12" value="2" data-axe="actions"><span>Bof pas vraiment</span></label><label class="mv-opt"><input type="radio" name="c12" value="3" data-axe="actions"><span>Plutôt oui</span></label><label class="mv-opt"><input type="radio" name="c12" value="4" data-axe="actions"><span>Toujours</span></label></div></div>
+        <div class="mv-q" id="ae-c13"><p class="mv-q-titre">Articulation avec d’autres actions vaccinales sur le territoire</p><p class="mv-note">Les actions mises en place par la MSP s’articulent et se complètent avec des actions déjà existantes sur le territoire</p><div class="mv-opts" role="radiogroup" aria-label="Articulation avec d’autres actions vaccinales sur le territoire"><label class="mv-opt"><input type="radio" name="c13" value="1" data-axe="actions"><span>Pas du tout</span></label><label class="mv-opt"><input type="radio" name="c13" value="2" data-axe="actions"><span>Bof pas vraiment</span></label><label class="mv-opt"><input type="radio" name="c13" value="3" data-axe="actions"><span>Plutôt oui</span></label><label class="mv-opt"><input type="radio" name="c13" value="4" data-axe="actions"><span>Toujours</span></label></div></div>
+        <div class="mv-q" id="ae-c14"><p class="mv-q-titre">Implication des usagers</p><p class="mv-note">Des usagers sont impliqués dans les idées d’actions et dans leur mise en place</p><div class="mv-opts" role="radiogroup" aria-label="Implication des usagers"><label class="mv-opt"><input type="radio" name="c14" value="1" data-axe="actions"><span>Aucune implication</span></label><label class="mv-opt"><input type="radio" name="c14" value="2" data-axe="actions"><span>Implication faible</span></label><label class="mv-opt"><input type="radio" name="c14" value="3" data-axe="actions"><span>Implication correcte mais à améliorer</span></label><label class="mv-opt"><input type="radio" name="c14" value="4" data-axe="actions"><span>Implication forte</span></label><label class="mv-opt"><input type="radio" name="c14" value="5" data-axe="actions"><span>Implication exemplaire</span></label></div></div>
+        <div class="mv-q"><p class="mv-q-titre">Actions réalisées (non noté)</p><div class="mv-opts"><label class="mv-opt"><input type="checkbox" name="actions_realisees" value="Sensibilisation des familles et de l’entourage"><span>Sensibilisation des familles et de l’entourage</span></label><label class="mv-opt"><input type="checkbox" name="actions_realisees" value="Ateliers d’information pour les professionnels de santé"><span>Ateliers d’information pour les professionnels de santé</span></label><label class="mv-opt"><input type="checkbox" name="actions_realisees" value="Ateliers hors les murs de la MSP"><span>Ateliers hors les murs de la MSP</span></label><label class="mv-opt"><input type="checkbox" name="actions_realisees" value="Consultations vaccinales dédiées"><span>Consultations vaccinales dédiées</span></label><label class="mv-opt"><input type="checkbox" name="actions_realisees" value="Partenariat extérieur (conventionnement)"><span>Partenariat extérieur (conventionnement)</span></label><label class="mv-opt"><input type="checkbox" name="actions_realisees" value="Autre"><span>Autre</span></label></div></div>
+      </fieldset>
+      <fieldset class="mv-axe" id="ae-axe-si">
+        <legend>Système d’information partagé <span class="mv-axe-score"><span data-draw="ae-score" data-axe="si">—</span> / 24</span></legend>
+        <div class="mv-q" id="ae-c15"><p class="mv-q-titre">Vérification du statut vaccinal</p><p class="mv-note">Les professionnels vérifient si le statut vaccinal du patient est à jour lors des consultation</p><div class="mv-opts" role="radiogroup" aria-label="Vérification du statut vaccinal"><label class="mv-opt"><input type="radio" name="c15" value="1" data-axe="si"><span>Pas du tout</span></label><label class="mv-opt"><input type="radio" name="c15" value="2" data-axe="si"><span>Bof pas vraiment</span></label><label class="mv-opt"><input type="radio" name="c15" value="3" data-axe="si"><span>Plutôt oui</span></label><label class="mv-opt"><input type="radio" name="c15" value="4" data-axe="si"><span>Toujours</span></label></div></div>
+        <div class="mv-q" id="ae-c16"><p class="mv-q-titre">Visibilité des données cliniques</p><p class="mv-note">Les données cliniques rentrées sont visibles pour les autres utilisateurs du SI de l’équipe</p><div class="mv-opts" role="radiogroup" aria-label="Visibilité des données cliniques"><label class="mv-opt"><input type="radio" name="c16" value="1" data-axe="si"><span>Pas du tout</span></label><label class="mv-opt"><input type="radio" name="c16" value="2" data-axe="si"><span>Bof pas vraiment</span></label><label class="mv-opt"><input type="radio" name="c16" value="3" data-axe="si"><span>Plutôt oui</span></label><label class="mv-opt"><input type="radio" name="c16" value="4" data-axe="si"><span>Toujours</span></label></div></div>
+        <div class="mv-q" id="ae-c17"><p class="mv-q-titre">Saisie des données vaccinales</p><p class="mv-note">Les données vaccinales sont saisies de manière homogène au sein de l’équipe</p><div class="mv-opts" role="radiogroup" aria-label="Saisie des données vaccinales"><label class="mv-opt"><input type="radio" name="c17" value="1" data-axe="si"><span>Pas du tout</span></label><label class="mv-opt"><input type="radio" name="c17" value="2" data-axe="si"><span>Bof pas vraiment</span></label><label class="mv-opt"><input type="radio" name="c17" value="3" data-axe="si"><span>Plutôt oui</span></label><label class="mv-opt"><input type="radio" name="c17" value="4" data-axe="si"><span>Toujours</span></label></div></div>
+        <div class="mv-q" id="ae-c18"><p class="mv-q-titre">Mise en place d’alertes vaccinales</p><p class="mv-note">Des alertes sont mises en place pour permettre aucun retard vaccinal chez les patients</p><div class="mv-opts" role="radiogroup" aria-label="Mise en place d’alertes vaccinales"><label class="mv-opt"><input type="radio" name="c18" value="1" data-axe="si"><span>Pas du tout</span></label><label class="mv-opt"><input type="radio" name="c18" value="2" data-axe="si"><span>Bof pas vraiment</span></label><label class="mv-opt"><input type="radio" name="c18" value="3" data-axe="si"><span>Plutôt oui</span></label><label class="mv-opt"><input type="radio" name="c18" value="4" data-axe="si"><span>Toujours</span></label></div></div>
+        <div class="mv-q" id="ae-c19"><p class="mv-q-titre">Mise en place de requêtes vaccinales</p><p class="mv-note">Des requêtes vaccinales sont mises en places</p><div class="mv-opts" role="radiogroup" aria-label="Mise en place de requêtes vaccinales"><label class="mv-opt"><input type="radio" name="c19" value="1" data-axe="si"><span>Pas du tout</span></label><label class="mv-opt"><input type="radio" name="c19" value="2" data-axe="si"><span>Bof pas vraiment</span></label><label class="mv-opt"><input type="radio" name="c19" value="3" data-axe="si"><span>Plutôt oui</span></label><label class="mv-opt"><input type="radio" name="c19" value="4" data-axe="si"><span>Toujours</span></label></div></div>
+        <div class="mv-q" id="ae-c20"><p class="mv-q-titre">Traçabilité des données vaccinales</p><p class="mv-note">La mise à jour du statut vaccinal du patient est tracé quelque part</p><div class="mv-opts" role="radiogroup" aria-label="Traçabilité des données vaccinales"><label class="mv-opt"><input type="radio" name="c20" value="1" data-axe="si"><span>Vous saisissez le statut vaccinal dans la fiche de consultation en texte libre</span></label><label class="mv-opt"><input type="radio" name="c20" value="2" data-axe="si"><span>Vous saisissez le statut vaccinal dans un formulaire dédié (onglet vaccination)</span></label><label class="mv-opt"><input type="radio" name="c20" value="3" data-axe="si"><span>Vous saisissez le statut vaccinal dans un espace dédié pour le calcul des indicateurs ROSP</span></label><label class="mv-opt"><input type="radio" name="c20" value="4" data-axe="si"><span>Autre</span></label></div></div>
+      </fieldset>
+      <fieldset class="mv-axe" id="ae-axe-evaluation">
+        <legend>Évaluation des actions <span class="mv-axe-score"><span data-draw="ae-score" data-axe="evaluation">—</span> / 21</span></legend>
+        <div class="mv-q" id="ae-c21"><p class="mv-q-titre">Evaluation d’impact</p><p class="mv-note">L’impact des actions est évalué avec la mise en place de critères</p><div class="mv-opts" role="radiogroup" aria-label="Evaluation d’impact"><label class="mv-opt"><input type="radio" name="c21" value="1" data-axe="evaluation"><span>Jamais</span></label><label class="mv-opt"><input type="radio" name="c21" value="2" data-axe="evaluation"><span>Rarement</span></label><label class="mv-opt"><input type="radio" name="c21" value="3" data-axe="evaluation"><span>Toujours</span></label></div></div>
+        <div class="mv-q" id="ae-c22"><p class="mv-q-titre">Evaluation de procédures</p><p class="mv-note">Les procédures sont réévaluées tous les ans</p><div class="mv-opts" role="radiogroup" aria-label="Evaluation de procédures"><label class="mv-opt"><input type="radio" name="c22" value="1" data-axe="evaluation"><span>Pas du tout</span></label><label class="mv-opt"><input type="radio" name="c22" value="2" data-axe="evaluation"><span>Bof pas vraiment</span></label><label class="mv-opt"><input type="radio" name="c22" value="3" data-axe="evaluation"><span>Plutôt oui</span></label><label class="mv-opt"><input type="radio" name="c22" value="4" data-axe="evaluation"><span>Toujours</span></label></div></div>
+        <div class="mv-q" id="ae-c23"><p class="mv-q-titre">Discussion des résultats en équipe</p><p class="mv-note">Les résultats des actions vaccination sont discutés lors des réunions d’équipe</p><div class="mv-opts" role="radiogroup" aria-label="Discussion des résultats en équipe"><label class="mv-opt"><input type="radio" name="c23" value="1" data-axe="evaluation"><span>Pas du tout</span></label><label class="mv-opt"><input type="radio" name="c23" value="2" data-axe="evaluation"><span>Bof pas vraiment</span></label><label class="mv-opt"><input type="radio" name="c23" value="3" data-axe="evaluation"><span>Plutôt oui</span></label><label class="mv-opt"><input type="radio" name="c23" value="4" data-axe="evaluation"><span>Toujours</span></label></div></div>
+        <div class="mv-q" id="ae-c24"><p class="mv-q-titre">Taux de vaccination</p><p class="mv-note">Le taux de vaccination s’améliore de manière générale</p><div class="mv-opts" role="radiogroup" aria-label="Taux de vaccination"><label class="mv-opt"><input type="radio" name="c24" value="1" data-axe="evaluation"><span>Non</span></label><label class="mv-opt"><input type="radio" name="c24" value="2" data-axe="evaluation"><span>Partiellement</span></label><label class="mv-opt"><input type="radio" name="c24" value="3" data-axe="evaluation"><span>Oui</span></label></div></div>
+        <div class="mv-q" id="ae-c25"><p class="mv-q-titre">Coordination entre professionnels</p><p class="mv-note">La coordination entre professionnels s’améliore</p><div class="mv-opts" role="radiogroup" aria-label="Coordination entre professionnels"><label class="mv-opt"><input type="radio" name="c25" value="1" data-axe="evaluation"><span>Non</span></label><label class="mv-opt"><input type="radio" name="c25" value="2" data-axe="evaluation"><span>Partiellement</span></label><label class="mv-opt"><input type="radio" name="c25" value="3" data-axe="evaluation"><span>Oui</span></label></div></div>
+        <div class="mv-q" id="ae-c26"><p class="mv-q-titre">Satisfaction des patients</p><p class="mv-note">La satisfaction des patients est mesurée, analysée avec un plan d’action et la mise en place d’actions concrètes</p><div class="mv-opts" role="radiogroup" aria-label="Satisfaction des patients"><label class="mv-opt"><input type="radio" name="c26" value="1" data-axe="evaluation"><span>Pas mesurée</span></label><label class="mv-opt"><input type="radio" name="c26" value="2" data-axe="evaluation"><span>Satisfaction interrogée mais pas analysée</span></label><label class="mv-opt"><input type="radio" name="c26" value="3" data-axe="evaluation"><span>Plan d’action réalisé</span></label><label class="mv-opt"><input type="radio" name="c26" value="4" data-axe="evaluation"><span>Mise en oeuvre d’actions concrètes</span></label></div></div>
+      </fieldset>
+      <fieldset class="mv-axe" id="ae-libre">
+        <legend>Points forts, difficultés et plan d’action</legend>
+        <label class="mv-lib">Quelles actions ont bien fonctionné ?<textarea class="dash-input" name="actions_reussies" rows="2"></textarea></label>
+        <label class="mv-lib">Quels défis rencontrés ?<textarea class="dash-input" name="defis" rows="2"></textarea></label>
+        <label class="mv-lib">Pistes d’amélioration<textarea class="dash-input" name="pistes_amelioration" rows="2"></textarea></label>
+        <label class="mv-lib">Projets ou améliorations pour l’année suivante (public cible, campagne vaccinale)<textarea class="dash-input" name="projets_annee_suivante" rows="2"></textarea></label>
+        <label class="mv-lib">Nouvelle(s) thématique(s) à aborder<textarea class="dash-input" name="nouvelles_thematiques" rows="2"></textarea></label>
+        <label class="mv-lib">Renforcement des partenariats<textarea class="dash-input" name="partenariats" rows="2"></textarea></label>
+        <label class="mv-lib">Autres suggestions<textarea class="dash-input" name="suggestions" rows="2"></textarea></label>
+      </fieldset>
+      <div class="mv-ae-bar" id="ae-resultat">
+        <div><span class="mv-card-label">Score total</span><span class="mv-big"><span data-draw="ae-score" data-axe="total">—</span><span class="mv-sur"> / 103</span></span></div>
+        <div><span class="mv-card-label">Niveau</span><span class="mv-ae-niveau" data-draw="ae-niveau">—</span></div>
+        <div><span class="mv-card-label">Critères renseignés</span><span class="mv-ae-niveau"><span data-draw="ae-score" data-axe="repondus">—</span> / 26</span></div>
+        <button type="submit" class="mv-btn mv-btn-main">Enregistrer l’auto-évaluation</button>
+      </div>
+      <p class="mv-msg mv-ok" id="ae-msg-ok" hidden>Auto-évaluation enregistrée. Elle apparaît dans l’historique ci-dessous.</p>
+      <p class="mv-msg mv-err" id="ae-msg-incomplet" hidden>Choisissez la MSP, l’année et la date, puis répondez aux 26 critères avant d’enregistrer.</p>
+      <p class="mv-msg mv-err" id="ae-msg-refus" hidden>L’auto-évaluation n’a pas été enregistrée : le navigateur refuse le stockage local (navigation privée ?).</p>
+      <p class="mv-note">Niveaux : Structure engagée jusqu’à 44 points, Acteur vaccinal de 45 à 63, Pilier prévention de 64 à 82, Sentinelle santé à partir de 83.</p>
+    </form>
+  </section>
+
+  <section id="historique">
+    <h2>Auto-évaluations enregistrées</h2>
+    <p class="mv-note">La plus récente en premier. L’évolution compare le score à l’auto-évaluation précédente de la même MSP. Cliquez sur une ligne pour afficher le bilan.</p>
+    <p class="mv-note">Les auto-évaluations saisies ici sont gardées dans ce navigateur. Pour les partager avec l’équipe, exportez-les et déposez le fichier sur SharePoint ; vos collègues l’importent ensuite de leur côté.</p>
+    <div class="mv-import-row">
+      <button type="button" class="mv-btn" id="ae-exporter">Exporter les auto-évaluations</button>
+      <label class="mv-btn" for="ae-importer">Importer des auto-évaluations</label>
+      <input type="file" id="ae-importer" accept=".json" hidden>
+      <span class="mv-statut" id="ae-statut"></span>
+    </div>
+    <p class="mv-note" id="ae-histo-vide">Aucune auto-évaluation enregistrée pour l’instant.</p>
+    <div class="mv-scroll">
+      <table class="mv-table" data-source="autoevals_tableau" data-row-key="cle">
+        <thead><tr>
+          <th data-field="msp">MSP</th><th data-field="annee">Année</th><th data-field="date_remplissage">Remplie le</th>
+          <th data-field="pilotage">Pilotage /28</th><th data-field="actions">Actions /30</th><th data-field="si">SI /24</th><th data-field="evaluation">Évaluation /21</th>
+          <th data-field="total">Total /103</th><th data-field="evolution">Évolution</th><th data-field="niveau">Niveau</th>
+        </tr></thead>
+        <tbody data-draw="ae-historique"></tbody>
+      </table>
+    </div>
+    <div class="mv-panel mv-bilan" id="bilan">
+      <h2>Bilan d’auto-évaluation</h2>
+      <p class="mv-note" id="bilan-vide">Cliquez sur une auto-évaluation enregistrée pour afficher son bilan.</p>
+      <div id="bilan-contenu" hidden>
+        <h3 data-draw="bilan-titre">—</h3>
+        <div class="mv-bars" data-draw="bilan-axes" data-source="autoevals_tableau"></div>
+        <div class="mv-bilan-detail" data-draw="bilan-detail" data-source="autoevals"></div>
+      </div>
+    </div>
+  </section>
+
+  <details id="definitions">
+    <summary>Comment les chiffres sont calculés</summary>
+    <ul>
+      <li>MSP engagées : MSP dont la case « MSPV » est cochée dans la liste de suivi (la ligne modèle sans convention est écartée).</li>
+      <li>Auto-évaluées : MSP pour lesquelles un niveau d’auto-évaluation est renseigné.</li>
+      <li>Critères du tableau MSP par MSP : « Oui » acquis, « Non » non acquis ; pour les professionnels formés, « Tous » est acquis, « 1 ou 2 » et « La moitié » sont partiels.</li>
+      <li>Relance dépassée : date de relance antérieure ou égale à aujourd’hui, sans « dernière rencontre » à cette date ou après.</li>
+      <li>Carte : chaque MSP est placée au centre de sa commune d’après l’adresse postale du suivi (contours des communes issus de france-geojson). Les MSP d’une même commune sont légèrement écartées pour rester visibles.</li>
+      <li>Niveau : quand une auto-évaluation a été enregistrée dans ce tableau de bord à une date égale ou postérieure à celle du suivi SharePoint, c’est son niveau qui est retenu partout sur la page.</li>
+      <li>Score d’auto-évaluation : somme des points de chaque réponse selon la grille MSP Vaccinée (26 à 103 points) ; Structure engagée jusqu’à 44, Acteur vaccinal de 45 à 63, Pilier prévention de 64 à 82, Sentinelle santé à partir de 83.</li>
+      <li>Les filtres Département, CPAM et Niveau s’appliquent à toute la page.</li>
+    </ul>
+  </details>
+  <footer class="mv-footer" id="pied">
+    <span class="mv-tagline">Je pense à moi et aux autres, je suis vacciné</span>
+    <span>FEMAS Hauts-de-France · démarche MSP Vaccinées</span>
+  </footer>
+</div>
+
+<script>
+window.MSPV_LOCALISATION = [{"finess": "620032763", "msp": "MSP de la Morinie - Thérouanne", "adresse": "1 Rue de Saint Jean 62129 Thérouanne", "commune": "Thérouanne", "lat": 50.6273, "lon": 2.2566, "methode": "Nom de commune exact"}, {"finess": "590062352", "msp": "MSP Victor Renard", "adresse": "57 rue Victor Renard, 59000 Lille", "commune": "Lille", "lat": 50.6308, "lon": 3.055, "methode": "Nom de commune exact"}, {"finess": "590064085", "msp": "MSP Hondschoote", "adresse": "2 rue du Maréchal Foch, 59122 Hondschoote", "commune": "Hondschoote", "lat": 50.9719, "lon": 2.5849, "methode": "Nom de commune exact"}, {"finess": "590052460", "msp": "MSP Maubeuge Liberté Santé", "adresse": "121 rue de la Liberté, 59600 Maubeuge", "commune": "Maubeuge", "lat": 50.282, "lon": 3.9662, "methode": "Nom de commune exact"}, {"finess": "590071866", "msp": "MSP Lomme 723", "adresse": "723 rue de Dunkerque, 59000 Lille", "commune": "Lille", "lat": 50.6308, "lon": 3.055, "methode": "Nom de commune exact"}, {"finess": "590070660", "msp": "MSP Cohévie", "adresse": "2 rue de l'Europe, 59780 Willems", "commune": "Willems", "lat": 50.6312, "lon": 3.232, "methode": "Nom de commune exact"}, {"finess": "590062709", "msp": "MSP Léon Rudent", "adresse": "59 Bis rue Léon Rudent, 59310 Orchies", "commune": "Orchies", "lat": 50.4682, "lon": 3.2382, "methode": "Nom de commune exact"}, {"finess": "600013676", "msp": "MSP Bury", "adresse": "50 rue herminie, 60250 Bury", "commune": "Bury", "lat": 49.3129, "lon": 2.3586, "methode": "Nom de commune exact"}, {"finess": "600014492", "msp": "MSP Breteuil", "adresse": "5 bis rue tassart, 60120 Breteuil", "commune": "Breteuil", "lat": 49.6348, "lon": 2.2981, "methode": "Nom de commune exact"}, {"finess": "620037499", "msp": "MSP Lens Condorcet", "adresse": "46 avenue Raoul Briquet, 62300 Lens", "commune": "Lens", "lat": 50.4395, "lon": 2.8185, "methode": "Nom de commune exact"}, {"finess": "620037325", "msp": "MSP Laennec Arras", "adresse": "90 rue St-Aubert, 62000 Arras", "commune": "Arras", "lat": 50.2895, "lon": 2.7663, "methode": "Nom de commune exact"}, {"finess": "620035584", "msp": "MSP Les glycines", "adresse": "24 bis rue de professeur Clerc, 62230 Outreau", "commune": "Outreau", "lat": 50.6981, "lon": 1.59, "methode": "Nom de commune exact"}, {"finess": "800019945", "msp": "MSP Contoire Hamel - Trois-Rivières", "adresse": "104 rue Marcel Tomas, 80500 Trois Rivières", "commune": "Contoire", "lat": 49.7237, "lon": 2.5537, "methode": "Commune déléguée (commune nouvelle absente des contours)"}, {"finess": "800020208", "msp": "MSP Woincourt", "adresse": "8 voie Charles Saint-Germain, 80520 Woincourt", "commune": "Woincourt", "lat": 50.0626, "lon": 1.5424, "methode": "Nom de commune exact"}, {"finess": "800021024", "msp": "MSP Daours", "adresse": "2 Route de Bussy, 80800 Daours", "commune": "Daours", "lat": 49.9033, "lon": 2.4465, "methode": "Nom de commune exact"}, {"finess": "20018354", "msp": "MSP St-Quentin", "adresse": "1 Boulevard Léon Blum, 02100 St-Quentin", "commune": "Saint-Quentin", "lat": 49.8477, "lon": 3.2853, "methode": "Nom de commune exact"}, {"finess": "20018487", "msp": "MSP Beaurevoir", "adresse": "1 rue de la Tour, 02110 BEAUREVOIR", "commune": "Beaurevoir", "lat": 49.9962, "lon": 3.3362, "methode": "Nom de commune exact"}, {"finess": "590062220", "msp": "MSP Cassel", "adresse": "3 Grand Place, 59670 CASSEL", "commune": "Cassel", "lat": 50.7914, "lon": 2.4926, "methode": "Nom de commune exact"}, {"finess": "590059200", "msp": "MSP Hautmont", "adresse": "86 Avenue Hebburn, 59330 HAUMONT", "commune": "Hautmont", "lat": 50.2481, "lon": 3.9202, "methode": "Nom de commune approché"}, {"finess": "590052429", "msp": "MSP Avenir Santé", "adresse": "413 Avenue de la Liberté, 59450 SIN LE NOBLE", "commune": "Sin-le-Noble", "lat": 50.3674, "lon": 3.1158, "methode": "Nom de commune exact"}, {"finess": "590059655", "msp": "MSP du Kruysbellaert", "adresse": "3515 Avenue de la petite-Synthe, 59640 DUNKERQUE", "commune": "Dunkerque", "lat": 51.0292, "lon": 2.3431, "methode": "Nom de commune exact"}, {"finess": "590065587", "msp": "MSP Laennec Lille", "adresse": "12 rue de Cannes, 59000 LILLE", "commune": "Lille", "lat": 50.6308, "lon": 3.055, "methode": "Nom de commune exact"}, {"finess": "590066668", "msp": "MSP Mouchin", "adresse": "1 Route de Saint Amand, 59310 MOUCHIN", "commune": "Mouchin", "lat": 50.5168, "lon": 3.2867, "methode": "Nom de commune exact"}, {"finess": "600016786", "msp": "MSP Les Sablons", "adresse": "4 avenue de la Faisanderie, 62200 COMPIÈGNE", "commune": "Compiègne", "lat": 49.3996, "lon": 2.8504, "methode": "Nom de commune exact"}, {"finess": "600013718", "msp": "MSP de Montataire", "adresse": "43 Rue Anatole France, 60160 MONTATAIRE", "commune": "Montataire", "lat": 49.2625, "lon": 2.4327, "methode": "Nom de commune exact"}, {"finess": "600013551", "msp": "MSP La Neuville-Roy", "adresse": "354 Rue Pennelier, 60190 LA NEUVILLE-ROY", "commune": "Neuville-Roy", "lat": 49.4796, "lon": 2.583, "methode": "Nom de commune approché"}, {"finess": "620029215", "msp": "MSP Fruges", "adresse": "1 Avenue François Mitterand, 62310 FRUGES", "commune": "Fruges", "lat": 50.5142, "lon": 2.1122, "methode": "Nom de commune exact"}, {"finess": "620034413", "msp": "MSP Jules Ferry", "adresse": "112 Bis Rue Jules Ferry, 62000 LIÉVIN", "commune": "Liévin", "lat": 50.4228, "lon": 2.7743, "methode": "Nom de commune exact"}, {"finess": "620031930", "msp": "MSP de la Plaine", "adresse": "55 Rue Gerain Delebecque, 62800 LIÉVIN", "commune": "Liévin", "lat": 50.4228, "lon": 2.7743, "methode": "Nom de commune exact"}, {"finess": "620033704", "msp": "MSP Lens / Centre Médipole", "adresse": "49 Route d'Arras, 62300 LENS", "commune": "Lens", "lat": 50.4395, "lon": 2.8185, "methode": "Nom de commune exact"}, {"finess": "620034793", "msp": "MSP Groffliers", "adresse": "7 Route de Verton, 62600 GROFFLIERS", "commune": "Groffliers", "lat": 50.3859, "lon": 1.6023, "methode": "Nom de commune exact"}, {"finess": "620030940", "msp": "MSP Montsoleil", "adresse": "21 Boulevard Raymond Splingard, 62230 OUTREAU", "commune": "Outreau", "lat": 50.6981, "lon": 1.59, "methode": "Nom de commune exact"}, {"finess": "620031914", "msp": "MSP Sangatte", "adresse": "83 Allée Gabriel Fauré, 62231 SANGATTE", "commune": "Sangatte", "lat": 50.9431, "lon": 1.7663, "methode": "Nom de commune exact"}, {"finess": "620029231", "msp": "MSP de l'Alloeu", "adresse": "22 Rue du 11 Novembre, 62840 LAVENTIE", "commune": "Laventie", "lat": 50.6086, "lon": 2.7808, "methode": "Nom de commune exact"}, {"finess": "620030981", "msp": "MSP de Fleurbaix", "adresse": "29 Rue de la Malassise, 62840 FLEURBAIX", "commune": "Fleurbaix", "lat": 50.6395, "lon": 2.8281, "methode": "Nom de commune exact"}, {"finess": "620030965", "msp": "MSP Sailly sur la Lys", "adresse": "2390 Rue de la Lys, 62840 SAILLY SUR LA LYS", "commune": "Sailly-sur-la-Lys", "lat": 50.652, "lon": 2.7905, "methode": "Nom de commune exact"}, {"finess": "620033548", "msp": "MSP Lestrem", "adresse": "82 Rue Stéphane Hessel, 62136 LESTREM", "commune": "Lestrem", "lat": 50.6123, "lon": 2.6794, "methode": "Nom de commune exact"}, {"finess": "620034819", "msp": "MSP Étoile Polaire", "adresse": "10 Rue d'Arras, 62217 MERCATEL", "commune": "Mercatel", "lat": 50.2357, "lon": 2.7858, "methode": "Nom de commune exact"}, {"finess": "620039032", "msp": "MSP Apollo", "adresse": "137 RUE SERAPHIN CORDIER, 62430 SALLAUMINES", "commune": "Sallaumines", "lat": 50.4212, "lon": 2.8602, "methode": "Nom de commune exact"}, {"finess": "620034462", "msp": "MSP Saint-Catherine", "adresse": "9 Place de la République, 62223 SAINTE CATHERINE", "commune": "Sainte-Catherine", "lat": 50.3176, "lon": 2.7662, "methode": "Nom de commune exact"}, {"finess": "800019085", "msp": "MSP Warloy Baillon", "adresse": "Place Edgar Godard, 80300 WARLOY BAILLON", "commune": "Warloy-Baillon", "lat": 50.0185, "lon": 2.5318, "methode": "Nom de commune exact"}];
+window.MSPV_CONTOURS = {"type":"FeatureCollection","features":[{"type":"Feature","properties":{"code":"02","nom":"Aisne"},"geometry":{"type":"Polygon","coordinates":[[[4.048,49.406],[4.04,49.397],[4.035,49.36],[4.013,49.358],[3.995,49.378],[3.961,49.377],[3.925,49.408],[3.898,49.393],[3.865,49.405],[3.838,49.396],[3.856,49.381],[3.848,49.364],[3.822,49.357],[3.778,49.356],[3.742,49.337],[3.699,49.332],[3.644,49.313],[3.657,49.291],[3.655,49.263],[3.671,49.24],[3.663,49.209],[3.697,49.205],[3.704,49.181],[3.725,49.174],[3.751,49.178],[3.749,49.157],[3.702,49.143],[3.684,49.154],[3.653,49.149],[3.622,49.151],[3.61,49.136],[3.612,49.118],[3.639,49.081],[3.588,49.059],[3.588,49.034],[3.648,49.041],[3.664,49.037],[3.678,49.017],[3.665,49.006],[3.639,49.002],[3.621,48.966],[3.592,48.96],[3.602,48.945],[3.574,48.939],[3.574,48.921],[3.529,48.912],[3.508,48.89],[3.485,48.852],[3.461,48.839],[3.452,48.856],[3.405,48.864],[3.38,48.875],[3.383,48.889],[3.366,48.923],[3.33,48.909],[3.313,48.921],[3.305,48.949],[3.268,48.938],[3.252,48.972],[3.229,48.988],[3.168,49.017],[3.182,49.061],[3.154,49.083],[3.165,49.1],[3.136,49.107],[3.104,49.108],[3.072,49.118],[3.092,49.129],[3.094,49.142],[3.14,49.153],[3.121,49.162],[3.117,49.189],[3.103,49.197],[3.058,49.197],[3.05,49.209],[3.0,49.214],[3.002,49.188],[2.968,49.192],[2.971,49.214],[2.959,49.226],[3.003,49.236],[3.024,49.217],[3.04,49.228],[3.026,49.26],[3.035,49.287],[2.981,49.298],[2.965,49.322],[3.002,49.34],[3.043,49.334],[3.075,49.349],[3.077,49.371],[3.093,49.375],[3.101,49.439],[3.132,49.432],[3.163,49.441],[3.161,49.452],[3.107,49.468],[3.121,49.494],[3.096,49.518],[3.121,49.521],[3.131,49.543],[3.127,49.573],[3.14,49.576],[3.122,49.604],[3.094,49.623],[3.113,49.631],[3.098,49.657],[3.116,49.665],[3.118,49.706],[3.094,49.757],[3.063,49.783],[3.086,49.792],[3.079,49.822],[3.056,49.832],[3.086,49.844],[3.084,49.866],[3.12,49.884],[3.118,49.914],[3.152,49.943],[3.177,49.985],[3.161,49.996],[3.173,50.011],[3.203,50.017],[3.231,50.032],[3.28,50.015],[3.337,50.017],[3.353,50.036],[3.399,50.035],[3.428,50.022],[3.491,50.019],[3.507,50.036],[3.529,50.038],[3.543,50.054],[3.567,50.053],[3.601,50.04],[3.614,50.025],[3.662,50.039],[3.666,50.055],[3.715,50.069],[3.746,50.054],[3.798,50.048],[3.816,50.039],[3.836,50.048],[3.882,50.033],[3.903,50.018],[3.99,50.041],[3.995,50.026],[3.979,50.003],[4.013,49.986],[4.057,49.985],[4.087,49.969],[4.141,49.979],[4.172,49.977],[4.197,49.968],[4.196,49.956],[4.233,49.958],[4.217,49.915],[4.256,49.903],[4.249,49.857],[4.224,49.834],[4.214,49.806],[4.227,49.793],[4.208,49.781],[4.238,49.767],[4.247,49.755],[4.228,49.744],[4.225,49.727],[4.191,49.716],[4.185,49.699],[4.144,49.689],[4.127,49.678],[4.125,49.65],[4.096,49.629],[4.064,49.637],[4.042,49.63],[4.031,49.614],[4.077,49.571],[4.058,49.553],[4.076,49.54],[4.077,49.525],[4.041,49.509],[4.042,49.469],[4.058,49.451],[4.038,49.438],[4.048,49.406]]]}},{"type":"Feature","properties":{"code":"59","nom":"Nord"},"geometry":{"type":"MultiPolygon","coordinates":[[[[3.04,50.16],[3.063,50.174],[3.094,50.162],[3.068,50.147],[3.073,50.131],[3.037,50.13],[3.027,50.119],[2.999,50.119],[3.004,50.15],[3.04,50.16]]],[[[2.068,51.007],[2.11,51.005],[2.139,51.02],[2.19,51.018],[2.192,51.035],[2.219,51.032],[2.259,51.043],[2.342,51.057],[2.395,51.05],[2.425,51.056],[2.546,51.088],[2.563,51.065],[2.576,51.014],[2.574,51.004],[2.608,50.987],[2.633,50.946],[2.59,50.919],[2.608,50.912],[2.61,50.862],[2.635,50.813],[2.718,50.813],[2.738,50.783],[2.782,50.751],[2.787,50.734],[2.813,50.717],[2.848,50.723],[2.87,50.703],[2.898,50.694],[2.922,50.703],[2.937,50.742],[2.97,50.75],[3.022,50.772],[3.061,50.781],[3.089,50.773],[3.111,50.794],[3.152,50.782],[3.199,50.735],[3.212,50.713],[3.245,50.713],[3.258,50.701],[3.262,50.678],[3.241,50.658],[3.255,50.623],[3.27,50.611],[3.282,50.577],[3.276,50.559],[3.287,50.528],[3.363,50.503],[3.376,50.491],[3.432,50.507],[3.474,50.534],[3.519,50.523],[3.496,50.499],[3.522,50.495],[3.568,50.501],[3.585,50.491],[3.607,50.497],[3.644,50.463],[3.664,50.453],[3.674,50.39],[3.658,50.371],[3.674,50.335],[3.71,50.303],[3.732,50.312],[3.736,50.343],[3.747,50.351],[3.853,50.352],[3.89,50.33],[3.909,50.328],[3.968,50.35],[3.994,50.349],[4.027,50.357],[4.038,50.343],[4.122,50.298],[4.124,50.274],[4.208,50.273],[4.222,50.257],[4.189,50.237],[4.16,50.203],[4.149,50.175],[4.154,50.161],[4.127,50.135],[4.197,50.135],[4.197,50.109],[4.228,50.08],[4.218,50.061],[4.174,50.046],[4.162,50.049],[4.136,50.02],[4.158,49.988],[4.141,49.979],[4.087,49.969],[4.057,49.985],[4.013,49.986],[3.979,50.003],[3.995,50.026],[3.99,50.041],[3.903,50.018],[3.882,50.033],[3.836,50.048],[3.816,50.039],[3.798,50.048],[3.746,50.054],[3.715,50.069],[3.666,50.055],[3.662,50.039],[3.614,50.025],[3.601,50.04],[3.567,50.053],[3.543,50.054],[3.529,50.038],[3.507,50.036],[3.491,50.019],[3.428,50.022],[3.399,50.035],[3.353,50.036],[3.337,50.017],[3.28,50.015],[3.231,50.032],[3.203,50.017],[3.173,50.011],[3.118,50.028],[3.09,50.054],[3.095,50.083],[3.114,50.092],[3.105,50.115],[3.092,50.121],[3.129,50.166],[3.156,50.184],[3.131,50.199],[3.143,50.219],[3.179,50.219],[3.188,50.229],[3.156,50.243],[3.134,50.266],[3.052,50.277],[3.019,50.264],[3.015,50.284],[3.084,50.311],[3.005,50.367],[2.99,50.395],[3.025,50.408],[3.076,50.441],[3.054,50.455],[3.038,50.442],[3.017,50.448],[3.016,50.486],[2.965,50.513],[2.899,50.502],[2.88,50.516],[2.881,50.535],[2.826,50.525],[2.802,50.535],[2.813,50.549],[2.808,50.579],[2.789,50.583],[2.807,50.607],[2.842,50.629],[2.87,50.631],[2.84,50.657],[2.809,50.669],[2.769,50.664],[2.757,50.618],[2.726,50.614],[2.714,50.631],[2.684,50.633],[2.631,50.618],[2.587,50.638],[2.565,50.625],[2.537,50.63],[2.534,50.643],[2.496,50.631],[2.45,50.654],[2.429,50.657],[2.408,50.673],[2.383,50.672],[2.364,50.685],[2.383,50.696],[2.342,50.728],[2.341,50.741],[2.411,50.767],[2.376,50.784],[2.343,50.781],[2.252,50.788],[2.213,50.816],[2.202,50.851],[2.154,50.926],[2.135,50.964],[2.098,50.998],[2.068,51.007]]]]}},{"type":"Feature","properties":{"code":"60","nom":"Oise"},"geometry":{"type":"Polygon","coordinates":[[[1.784,49.758],[1.809,49.754],[1.837,49.74],[1.838,49.708],[1.894,49.699],[1.933,49.72],[1.989,49.709],[2.027,49.711],[2.06,49.695],[2.103,49.695],[2.121,49.688],[2.156,49.702],[2.218,49.702],[2.285,49.689],[2.316,49.69],[2.338,49.669],[2.371,49.656],[2.41,49.661],[2.446,49.653],[2.478,49.621],[2.506,49.635],[2.527,49.629],[2.571,49.597],[2.597,49.612],[2.624,49.61],[2.63,49.58],[2.65,49.572],[2.671,49.581],[2.671,49.599],[2.688,49.625],[2.74,49.627],[2.771,49.614],[2.798,49.618],[2.79,49.638],[2.801,49.661],[2.843,49.659],[2.857,49.684],[2.916,49.703],[2.95,49.691],[2.99,49.708],[3.026,49.68],[3.063,49.713],[3.118,49.706],[3.116,49.665],[3.098,49.657],[3.113,49.631],[3.094,49.623],[3.122,49.604],[3.14,49.576],[3.127,49.573],[3.131,49.543],[3.121,49.521],[3.096,49.518],[3.121,49.494],[3.107,49.468],[3.161,49.452],[3.163,49.441],[3.132,49.432],[3.101,49.439],[3.093,49.375],[3.077,49.371],[3.075,49.349],[3.043,49.334],[3.002,49.34],[2.965,49.322],[2.981,49.298],[3.035,49.287],[3.026,49.26],[3.04,49.228],[3.024,49.217],[3.003,49.236],[2.959,49.226],[2.971,49.214],[2.968,49.192],[3.002,49.188],[3.0,49.214],[3.05,49.209],[3.058,49.197],[3.103,49.197],[3.117,49.189],[3.121,49.162],[3.14,49.153],[3.094,49.142],[3.092,49.129],[3.072,49.118],[3.048,49.086],[3.009,49.092],[2.975,49.075],[2.902,49.085],[2.895,49.077],[2.856,49.07],[2.845,49.085],[2.792,49.09],[2.787,49.075],[2.754,49.061],[2.707,49.066],[2.673,49.091],[2.633,49.108],[2.591,49.08],[2.558,49.098],[2.49,49.106],[2.503,49.118],[2.472,49.135],[2.413,49.152],[2.391,49.149],[2.346,49.162],[2.311,49.186],[2.286,49.16],[2.252,49.153],[2.219,49.181],[2.182,49.174],[2.133,49.191],[2.097,49.19],[2.075,49.209],[2.001,49.176],[1.974,49.184],[1.961,49.174],[1.931,49.174],[1.885,49.163],[1.877,49.171],[1.846,49.17],[1.795,49.185],[1.755,49.175],[1.742,49.18],[1.734,49.221],[1.704,49.232],[1.71,49.264],[1.735,49.269],[1.764,49.263],[1.79,49.248],[1.803,49.272],[1.776,49.3],[1.768,49.32],[1.774,49.335],[1.759,49.368],[1.72,49.395],[1.714,49.409],[1.723,49.434],[1.747,49.459],[1.776,49.471],[1.774,49.486],[1.79,49.503],[1.772,49.513],[1.751,49.495],[1.719,49.508],[1.748,49.538],[1.727,49.542],[1.73,49.561],[1.715,49.576],[1.706,49.606],[1.722,49.622],[1.709,49.646],[1.725,49.673],[1.752,49.681],[1.734,49.699],[1.705,49.681],[1.69,49.695],[1.715,49.709],[1.72,49.73],[1.745,49.739],[1.742,49.752],[1.784,49.758]]]}},{"type":"Feature","properties":{"code":"62","nom":"Pas-de-Calais"},"geometry":{"type":"Polygon","coordinates":[[[2.068,51.007],[2.098,50.998],[2.135,50.964],[2.154,50.926],[2.202,50.851],[2.213,50.816],[2.252,50.788],[2.343,50.781],[2.376,50.784],[2.411,50.767],[2.341,50.741],[2.342,50.728],[2.383,50.696],[2.364,50.685],[2.383,50.672],[2.408,50.673],[2.429,50.657],[2.45,50.654],[2.496,50.631],[2.534,50.643],[2.537,50.63],[2.565,50.625],[2.587,50.638],[2.631,50.618],[2.684,50.633],[2.714,50.631],[2.726,50.614],[2.757,50.618],[2.769,50.664],[2.809,50.669],[2.84,50.657],[2.87,50.631],[2.842,50.629],[2.807,50.607],[2.789,50.583],[2.808,50.579],[2.813,50.549],[2.802,50.535],[2.826,50.525],[2.881,50.535],[2.88,50.516],[2.899,50.502],[2.965,50.513],[3.016,50.486],[3.017,50.448],[3.038,50.442],[3.054,50.455],[3.076,50.441],[3.025,50.408],[2.99,50.395],[3.005,50.367],[3.084,50.311],[3.015,50.284],[3.019,50.264],[3.052,50.277],[3.134,50.266],[3.156,50.243],[3.188,50.229],[3.179,50.219],[3.143,50.219],[3.131,50.199],[3.156,50.184],[3.129,50.166],[3.092,50.121],[3.105,50.115],[3.114,50.092],[3.095,50.083],[3.09,50.054],[3.074,50.045],[3.014,50.059],[2.979,50.046],[2.944,50.053],[2.917,50.036],[2.877,50.042],[2.858,50.077],[2.808,50.062],[2.789,50.045],[2.763,50.039],[2.743,50.048],[2.782,50.091],[2.763,50.11],[2.73,50.126],[2.692,50.092],[2.633,50.101],[2.62,50.111],[2.576,50.113],[2.579,50.129],[2.557,50.142],[2.532,50.115],[2.515,50.141],[2.481,50.138],[2.45,50.124],[2.43,50.088],[2.415,50.101],[2.375,50.109],[2.392,50.145],[2.39,50.155],[2.415,50.173],[2.451,50.179],[2.496,50.195],[2.485,50.208],[2.452,50.226],[2.405,50.234],[2.381,50.226],[2.37,50.21],[2.34,50.229],[2.301,50.213],[2.27,50.229],[2.246,50.212],[2.217,50.217],[2.174,50.209],[2.16,50.195],[2.123,50.211],[2.086,50.201],[2.056,50.255],[2.026,50.27],[2.003,50.27],[1.936,50.301],[1.959,50.312],[1.938,50.33],[1.918,50.312],[1.876,50.322],[1.873,50.332],[1.831,50.346],[1.805,50.36],[1.779,50.362],[1.739,50.355],[1.671,50.331],[1.642,50.352],[1.625,50.372],[1.579,50.379],[1.556,50.398],[1.57,50.444],[1.577,50.517],[1.585,50.537],[1.619,50.535],[1.581,50.563],[1.577,50.572],[1.575,50.644],[1.561,50.7],[1.594,50.735],[1.604,50.763],[1.605,50.793],[1.578,50.853],[1.584,50.872],[1.642,50.879],[1.667,50.892],[1.693,50.915],[1.729,50.938],[1.781,50.955],[1.832,50.963],[1.871,50.975],[1.89,50.972],[1.916,50.984],[2.045,50.998],[2.068,51.007]],[[3.04,50.16],[3.004,50.15],[2.999,50.119],[3.027,50.119],[3.037,50.13],[3.073,50.131],[3.068,50.147],[3.094,50.162],[3.063,50.174],[3.04,50.16]]]}},{"type":"Feature","properties":{"code":"80","nom":"Somme"},"geometry":{"type":"Polygon","coordinates":[[[1.382,50.066],[1.454,50.11],[1.483,50.172],[1.512,50.202],[1.548,50.215],[1.596,50.186],[1.627,50.19],[1.673,50.175],[1.684,50.183],[1.663,50.214],[1.623,50.215],[1.594,50.244],[1.592,50.256],[1.549,50.26],[1.538,50.283],[1.551,50.35],[1.571,50.358],[1.613,50.36],[1.642,50.352],[1.671,50.331],[1.739,50.355],[1.779,50.362],[1.805,50.36],[1.831,50.346],[1.873,50.332],[1.876,50.322],[1.918,50.312],[1.938,50.33],[1.959,50.312],[1.936,50.301],[2.003,50.27],[2.026,50.27],[2.056,50.255],[2.086,50.201],[2.123,50.211],[2.16,50.195],[2.174,50.209],[2.217,50.217],[2.246,50.212],[2.27,50.229],[2.301,50.213],[2.34,50.229],[2.37,50.21],[2.381,50.226],[2.405,50.234],[2.452,50.226],[2.485,50.208],[2.496,50.195],[2.451,50.179],[2.415,50.173],[2.39,50.155],[2.392,50.145],[2.375,50.109],[2.415,50.101],[2.43,50.088],[2.45,50.124],[2.481,50.138],[2.515,50.141],[2.532,50.115],[2.557,50.142],[2.579,50.129],[2.576,50.113],[2.62,50.111],[2.633,50.101],[2.692,50.092],[2.73,50.126],[2.763,50.11],[2.782,50.091],[2.743,50.048],[2.763,50.039],[2.789,50.045],[2.808,50.062],[2.858,50.077],[2.877,50.042],[2.917,50.036],[2.944,50.053],[2.979,50.046],[3.014,50.059],[3.074,50.045],[3.09,50.054],[3.118,50.028],[3.173,50.011],[3.161,49.996],[3.177,49.985],[3.152,49.943],[3.118,49.914],[3.12,49.884],[3.084,49.866],[3.086,49.844],[3.056,49.832],[3.079,49.822],[3.086,49.792],[3.063,49.783],[3.094,49.757],[3.118,49.706],[3.063,49.713],[3.026,49.68],[2.99,49.708],[2.95,49.691],[2.916,49.703],[2.857,49.684],[2.843,49.659],[2.801,49.661],[2.79,49.638],[2.798,49.618],[2.771,49.614],[2.74,49.627],[2.688,49.625],[2.671,49.599],[2.671,49.581],[2.65,49.572],[2.63,49.58],[2.624,49.61],[2.597,49.612],[2.571,49.597],[2.527,49.629],[2.506,49.635],[2.478,49.621],[2.446,49.653],[2.41,49.661],[2.371,49.656],[2.338,49.669],[2.316,49.69],[2.285,49.689],[2.218,49.702],[2.156,49.702],[2.121,49.688],[2.103,49.695],[2.06,49.695],[2.027,49.711],[1.989,49.709],[1.933,49.72],[1.894,49.699],[1.838,49.708],[1.837,49.74],[1.809,49.754],[1.784,49.758],[1.758,49.781],[1.737,49.808],[1.71,49.889],[1.693,49.896],[1.678,49.918],[1.594,49.949],[1.574,49.974],[1.527,49.997],[1.517,50.012],[1.493,50.018],[1.452,50.04],[1.459,50.062],[1.424,50.071],[1.409,50.057],[1.382,50.066]]]}}]};
+</script>
+<script>
+// Petit moteur autonome : remplace l'environnement claude.ai (données, calculs, dessins, enregistrement)
+(function () {
+  const CLE_SUIVI = 'mspv-suivi-v1';
+  const CLE_AE = 'mspv-autoevaluations-v1';
+  const lire = (k, def) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch { return def; } };
+  const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+
+  const suivi = lire(CLE_SUIVI, null);
+  const datasets = {
+    msp: suivi ? { status: 'ok', data: suivi.rows } : { status: 'empty', data: null },
+    localisation: { status: 'ok', data: window.MSPV_LOCALISATION },
+    contours: { status: 'ok', data: window.MSPV_CONTOURS },
+    autoevals: { status: 'ok', data: Object.entries(lire(CLE_AE, {})).map(([id, r]) => ({ id, ...r })) },
+  };
+  const calcs = {}; const drawings = {}; const onData = [];
+  let memo = {}; let params = { departement: '', cpam: '', niveau: '' };
+  let planifie = false;
+
+  const data = (name) => {
+    if (datasets[name]) return datasets[name];
+    if (memo[name]) return memo[name];
+    const c = calcs[name];
+    if (!c) return { status: 'error', data: null };
+    const ins = c.inputs.map(data);
+    const pas = ins.find((d) => d.status !== 'ok');
+    let res;
+    if (pas) res = { status: pas.status, data: null };
+    else { try { res = { status: 'ok', data: c.fn(...ins.map((d) => d.data)) }; } catch (e) { console.error(name, e); res = { status: 'error', data: null }; } }
+    memo[name] = res; return res;
+  };
+  const dessiner = (name) => {
+    const fn = drawings[name]; if (!fn) return;
+    document.querySelectorAll(`[data-draw="${name}"]`).forEach((el) => { try { fn(el); } catch (e) { console.error(name, e); } });
+  };
+  const tout = () => {
+    planifie = false; memo = {};
+    Object.keys(drawings).forEach(dessiner);
+    onData.forEach((f) => { try { f(); } catch (e) { console.error(e); } });
+  };
+  const rafraichir = () => { if (!planifie) { planifie = true; requestAnimationFrame(tout); } };
+
+  window.dash = {
+    colors: ['var(--mv-teal)'],
+    calc: (name, def) => { calcs[name] = def; rafraichir(); },
+    draw: (name, fn) => { if (fn) { drawings[name] = fn; rafraichir(); } else { memo = {}; dessiner(name); } },
+    data,
+    onData: (fn) => { onData.push(fn); rafraichir(); },
+    params: () => ({ ...params }),
+    setParams: (p) => { params = { ...params, ...p }; rafraichir(); },
+    resetParams: () => { params = { departement: '', cpam: '', niveau: '' }; rafraichir(); },
+  };
+  window.mvSite = {
+    chargerSuivi: (rows, nomFichier) => {
+      const info = { rows, fichier: nomFichier, le: new Date().toISOString() };
+      ecrire(CLE_SUIVI, info);
+      datasets.msp = { status: 'ok', data: rows }; rafraichir();
+      return info;
+    },
+    infoSuivi: () => lire(CLE_SUIVI, null),
+    oublierSuivi: () => { try { localStorage.removeItem(CLE_SUIVI); } catch {} datasets.msp = { status: 'empty', data: null }; rafraichir(); },
+    autoevals: () => lire(CLE_AE, {}),
+    remplacerAutoevals: (obj) => { ecrire(CLE_AE, obj); datasets.autoevals = { status: 'ok', data: Object.entries(obj).map(([id, r]) => ({ id, ...r })) }; rafraichir(); },
+  };
+  window.claude = {
+    use: async () => ({
+      doc: (chemin) => ({
+        set: async (row) => {
+          const id = chemin.split('/').pop();
+          const tout = lire(CLE_AE, {}); tout[id] = row;
+          if (!ecrire(CLE_AE, tout)) throw new Error('stockage');
+          window.mvSite.remplacerAutoevals(tout);
+        },
+      }),
+    }),
+  };
+  window.addEventListener('resize', () => dessiner('carte'));
+})();
+</script>
+<script>
+// Lecture de l'export Excel/CSV de la liste SharePoint « Suivi MSPV »
+(function () {
+  const txt = (v) => { if (v === null || v === undefined) return null; const s = String(v).trim(); return s || null; };
+  const bool = (v) => (v === true || /^(true|vrai|oui|1)$/i.test(String(v ?? '').trim()) ? 'Oui' : 'Non');
+  const liste = (v) => { const s = txt(v); if (!s) return null; try { const a = JSON.parse(s); return Array.isArray(a) ? a.join(' ; ') : s; } catch { return s.replace(/;#/g, ' ; '); } };
+  const date = (v) => {
+    if (v instanceof Date && !isNaN(v)) return new Date(v.getTime() - v.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    const s = txt(v); if (!s) return null;
+    let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+    m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+    return null;
+  };
+  const ville = (v) => { let s = txt(v); if (!s) return null; try { s = JSON.parse(s).DisplayName || s; } catch {} const m = s.match(/\d{5}\s*(.+)$/); return m ? m[1].trim().toLowerCase().replace(/(^|[\s-])\S/g, (c) => c.toUpperCase()) : null; };
+  const formes = { '0.5': 'La moitié', '0,5': 'La moitié' };
+  const norm = (s) => String(s || '').replace(/[’‘]/g, "'").trim().replace(/\s+/g, ' ').toLowerCase();
+
+  window.mvLireExport = async (file) => {
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, { type: 'array', cellDates: true });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const grille = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null });
+    const iTete = grille.findIndex((r) => r.some((c) => norm(c) === 'nom de la msp'));
+    if (iTete < 0) throw new Error('Colonne « Nom de la MSP » introuvable');
+    const tete = grille[iTete].map(norm);
+    const col = (nom) => tete.indexOf(norm(nom));
+    const get = (r, nom) => { const i = col(nom); return i < 0 ? null : r[i]; };
+    const rows = [];
+    grille.slice(iTete + 1).forEach((r) => {
+      if (!txt(get(r, 'Nom de la MSP')) || bool(get(r, 'MSPV')) !== 'Oui') return;
+      const pf = txt(get(r, 'Professionnels formés'));
+      const budget = txt(get(r, 'Evaluation du budget'));
+      rows.push({
+        msp: txt(get(r, 'Nom de la MSP')), finess: txt(get(r, 'Numéro FINESS')), cpam: txt(get(r, 'CPAM de rattachement')),
+        departement: liste(get(r, 'Département')), ville: ville(get(r, 'Adresse postale')), si: txt(get(r, 'SI')),
+        comite_usagers: bool(get(r, "Comité d'usagers ?")), ipa_asalee: liste(get(r, 'IPA/Asalée')), autres_labels: liste(get(r, 'Autre label')),
+        annee_entree: txt(get(r, 'Ancienneté MSPV')), derniere_rencontre: date(get(r, 'Dernière rencontre')), date_relance: date(get(r, 'Date de relance')),
+        referent_qualite: bool(get(r, 'Référent qualité ?')), referents: txt(get(r, 'Binôme référent')), mail: txt(get(r, 'Mail')), telephone: txt(get(r, 'Téléphone')),
+        auto_evaluation: bool(get(r, 'Auto-évaluation')), date_auto_eval: date(get(r, 'Date auto-évaluation')), niveau: txt(get(r, 'Niveau auto-évaluation')),
+        vacc_projet_sante: bool(get(r, 'Vaccination dans projet de santé ?')), campagnes: liste(get(r, 'Campagne vaccinale mise en place')),
+        type_actions: txt(get(r, "Types d'actions")), actions_en_place: bool(get(r, 'Actions mises en place')), date_action: txt(get(r, 'Date action') instanceof Date ? date(get(r, 'Date action')) : get(r, 'Date action')),
+        sip: liste(get(r, 'SIP')), implication_usagers: bool(get(r, 'Implication usagers vaccination')),
+        pros_formes: pf ? (formes[pf] || pf) : null, paiement: bool(get(r, 'Paiement')),
+        pistes: txt(get(r, "Pistes d'améliorations")), budget: budget ? Number(String(budget).replace(',', '.')) : null, plexus: txt(get(r, 'Dossier plexus')),
+      });
+    });
+    if (!rows.length) throw new Error('Aucune MSP avec la case MSPV cochée');
+    return rows;
+  };
+})();
+</script>
+<script>
+window.mvState = window.mvState || { fiche: null, masquer: false };
+window.mvOrdreNiveaux = ['Structure engagée', 'Acteur vaccinal', 'Pilier prévention', 'Sentinelle santé'];
+window.mvEnc = (v) => String(v).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
+window.mvDate = (iso) => { if (!iso) return '—'; const p = String(iso).split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : String(iso); };
+window.mvToday = () => new Date().toISOString().slice(0, 10);
+
+window.mvGrille = [{"cle": "pilotage", "titre": "Pilotage du projet et engagement", "criteres": [{"critere": "Gouvernance", "indicateur": "Présence de référents actifs et moteurs", "options": [["Aucun référent", 1], ["Référents désignés mais non actifs", 2], ["Référents actifs ponctuellement", 3], ["Référents impliqués et en lien avec l’équipe", 4], ["Référents très actifs et moteurs du projet", 5]], "cle": "c01"}, {"critere": "Réunions dédiées", "indicateur": "Des réunions sont organisées régulièrement", "options": [["Aucune réunion", 1], ["Réunions irrégulières", 2], ["Réunions régulières et actives dans un plan d’action", 3]], "cle": "c02"}, {"critere": "Intégration dans le projet de santé", "indicateur": "La thématique vaccination est inscrite dans le projet de santé de la MSP", "options": [["Non", 1], ["Oui", 2]], "cle": "c03"}, {"critere": "Investissement de l’équipe", "indicateur": "L’ensemble de l’équipe de la MSP est investi sur la thématique vaccination", "options": [["Pas du tout", 1], ["Bof pas vraiment", 2], ["Plutôt oui", 3], ["Toujours", 4]], "cle": "c04"}, {"critere": "Suivi pluridisciplinaire", "indicateur": "Évocation du statut vaccinal lors du suivi de patients complexes en RCP", "options": [["Aucun suivi", 1], ["Suivi par un seul professionnel", 2], ["Suivi coordonné par deux professionnels", 3], ["Suivi par plusieurs professionnels avec échanges", 4], ["Suivi structuré avec réunions et synthèses régulières", 5]], "cle": "c05"}, {"critere": "Outils et procédures", "indicateur": "Des outils ou procédures spécifique à la vaccination sont intégrés dans la pratique courante", "options": [["Aucun outil", 1], ["Outils disponibles mais non utilisés", 2], ["Utilisation occasionnelle", 3], ["Utilisation régulière", 4], ["Outils intégrés dans la pratique courante", 5]], "cle": "c06"}, {"critere": "Professionnels formés", "indicateur": "Toute l’équipe est formée sur la thématique de la vaccination", "options": [["Aucun", 1], ["1 à 2 formés", 2], ["3 à 5 formés", 3], ["Toute l’équipe", 4]], "cle": "c07"}], "max": 28, "min": 7}, {"cle": "actions", "titre": "Actions de prévention et communication", "criteres": [{"critere": "Nombre d’actions", "indicateur": "Au moins une action est mise en place par an sur la vaccination", "options": [["Aucune", 1], ["1 action par an", 2], ["2 à 3 actions par an", 3], ["4 à 5 actions par an", 4], ["Plus de 5 actions par an", 5]], "cle": "c08"}, {"critere": "Types d’actions", "indicateur": "La mise en place d’actions pérennes est privilégiée", "options": [["Pas du tout", 1], ["Bof pas vraiment", 2], ["Plutôt oui", 3], ["Toujours", 4]], "cle": "c09"}, {"critere": "Communications auprès des acteurs du territoire", "indicateur": "Les actions vaccinations sont communiquées auprès des acteurs du territoire", "options": [["Pas du tout", 1], ["Bof pas vraiment", 2], ["Plutôt oui", 3], ["Toujours", 4]], "cle": "c10"}, {"critere": "Utilisations des réseaux sociaux", "indicateur": "La MSP utilise les réseaux sociaux pour communiquer sur ses actions vaccination", "options": [["Pas du tout", 1], ["Bof pas vraiment", 2], ["Plutôt oui", 3], ["Toujours", 4]], "cle": "c11"}, {"critere": "Communication auprès de la patientèle", "indicateur": "Les actions vaccinations sont communiquées auprès de la patientèle", "options": [["Pas du tout", 1], ["Bof pas vraiment", 2], ["Plutôt oui", 3], ["Toujours", 4]], "cle": "c12"}, {"critere": "Articulation avec d’autres actions vaccinales sur le territoire", "indicateur": "Les actions mises en place par la MSP s’articulent et se complètent avec des actions déjà existantes sur le territoire", "options": [["Pas du tout", 1], ["Bof pas vraiment", 2], ["Plutôt oui", 3], ["Toujours", 4]], "cle": "c13"}, {"critere": "Implication des usagers", "indicateur": "Des usagers sont impliqués dans les idées d’actions et dans leur mise en place", "options": [["Aucune implication", 1], ["Implication faible", 2], ["Implication correcte mais à améliorer", 3], ["Implication forte", 4], ["Implication exemplaire", 5]], "cle": "c14"}], "max": 30, "min": 7}, {"cle": "si", "titre": "Système d’information partagé", "criteres": [{"critere": "Vérification du statut vaccinal", "indicateur": "Les professionnels vérifient si le statut vaccinal du patient est à jour lors des consultation", "options": [["Pas du tout", 1], ["Bof pas vraiment", 2], ["Plutôt oui", 3], ["Toujours", 4]], "cle": "c15"}, {"critere": "Visibilité des données cliniques", "indicateur": "Les données cliniques rentrées sont visibles pour les autres utilisateurs du SI de l’équipe", "options": [["Pas du tout", 1], ["Bof pas vraiment", 2], ["Plutôt oui", 3], ["Toujours", 4]], "cle": "c16"}, {"critere": "Saisie des données vaccinales", "indicateur": "Les données vaccinales sont saisies de manière homogène au sein de l’équipe", "options": [["Pas du tout", 1], ["Bof pas vraiment", 2], ["Plutôt oui", 3], ["Toujours", 4]], "cle": "c17"}, {"critere": "Mise en place d’alertes vaccinales", "indicateur": "Des alertes sont mises en place pour permettre aucun retard vaccinal chez les patients", "options": [["Pas du tout", 1], ["Bof pas vraiment", 2], ["Plutôt oui", 3], ["Toujours", 4]], "cle": "c18"}, {"critere": "Mise en place de requêtes vaccinales", "indicateur": "Des requêtes vaccinales sont mises en places", "options": [["Pas du tout", 1], ["Bof pas vraiment", 2], ["Plutôt oui", 3], ["Toujours", 4]], "cle": "c19"}, {"critere": "Traçabilité des données vaccinales", "indicateur": "La mise à jour du statut vaccinal du patient est tracé quelque part", "options": [["Vous saisissez le statut vaccinal dans la fiche de consultation en texte libre", 1], ["Vous saisissez le statut vaccinal dans un formulaire dédié (onglet vaccination)", 2], ["Vous saisissez le statut vaccinal dans un espace dédié pour le calcul des indicateurs ROSP", 3], ["Autre", 4]], "cle": "c20"}], "max": 24, "min": 6}, {"cle": "evaluation", "titre": "Évaluation des actions", "criteres": [{"critere": "Evaluation d’impact", "indicateur": "L’impact des actions est évalué avec la mise en place de critères", "options": [["Jamais", 1], ["Rarement", 2], ["Toujours", 3]], "cle": "c21"}, {"critere": "Evaluation de procédures", "indicateur": "Les procédures sont réévaluées tous les ans", "options": [["Pas du tout", 1], ["Bof pas vraiment", 2], ["Plutôt oui", 3], ["Toujours", 4]], "cle": "c22"}, {"critere": "Discussion des résultats en équipe", "indicateur": "Les résultats des actions vaccination sont discutés lors des réunions d’équipe", "options": [["Pas du tout", 1], ["Bof pas vraiment", 2], ["Plutôt oui", 3], ["Toujours", 4]], "cle": "c23"}, {"critere": "Taux de vaccination", "indicateur": "Le taux de vaccination s’améliore de manière générale", "options": [["Non", 1], ["Partiellement", 2], ["Oui", 3]], "cle": "c24"}, {"critere": "Coordination entre professionnels", "indicateur": "La coordination entre professionnels s’améliore", "options": [["Non", 1], ["Partiellement", 2], ["Oui", 3]], "cle": "c25"}, {"critere": "Satisfaction des patients", "indicateur": "La satisfaction des patients est mesurée, analysée avec un plan d’action et la mise en place d’actions concrètes", "options": [["Pas mesurée", 1], ["Satisfaction interrogée mais pas analysée", 2], ["Plan d’action réalisé", 3], ["Mise en oeuvre d’actions concrètes", 4]], "cle": "c26"}], "max": 21, "min": 6}];
+window.mvPalier = (total) => (total >= 83 ? 'Sentinelle santé' : total >= 64 ? 'Pilier prévention' : total >= 45 ? 'Acteur vaccinal' : 'Structure engagée');
+window.mvLibres = [['actions_reussies', 'Actions qui ont bien fonctionné'], ['defis', 'Défis rencontrés'], ['pistes_amelioration', 'Pistes d’amélioration'], ['projets_annee_suivante', 'Projets pour l’année suivante'], ['nouvelles_thematiques', 'Nouvelles thématiques'], ['partenariats', 'Renforcement des partenariats'], ['suggestions', 'Autres suggestions']];
+
+dash.calc('autoevals_tableau', {
+  title: 'Scores des auto-évaluations enregistrées',
+  description: 'Scores par axe et total (somme des points de chaque réponse), niveau selon le barème MSP Vaccinée et écart avec l’auto-évaluation précédente de la même MSP.',
+  inputs: ['autoevals'],
+  fn: (autoevals) => {
+    const axes = { pilotage: ['c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07'], actions: ['c08', 'c09', 'c10', 'c11', 'c12', 'c13', 'c14'], si: ['c15', 'c16', 'c17', 'c18', 'c19', 'c20'], evaluation: ['c21', 'c22', 'c23', 'c24', 'c25', 'c26'] };
+    const palier = (t) => (t >= 83 ? 'Sentinelle santé' : t >= 64 ? 'Pilier prévention' : t >= 45 ? 'Acteur vaccinal' : 'Structure engagée');
+    const rows = autoevals.map((r) => {
+      const o = { cle: r.id, finess: r.finess, msp: r.msp, annee: Number(r.annee), date_remplissage: r.date_remplissage, rempli_par: r.rempli_par };
+      Object.entries(axes).forEach(([axe, cles]) => { o[axe] = cles.reduce((s, c) => s + Number(r[`p_${c}`] || 0), 0); });
+      o.total = o.pilotage + o.actions + o.si + o.evaluation;
+      o.niveau = palier(o.total);
+      return o;
+    });
+    rows.forEach((o) => {
+      const avant = rows.filter((p) => p.finess === o.finess && (p.annee < o.annee || (p.annee === o.annee && p.date_remplissage < o.date_remplissage)))
+        .sort((a, b) => b.annee - a.annee || String(b.date_remplissage).localeCompare(String(a.date_remplissage)))[0];
+      o.evolution = avant ? o.total - avant.total : null;
+    });
+    return rows.sort((a, b) => b.annee - a.annee || String(b.date_remplissage).localeCompare(String(a.date_remplissage)) || String(a.msp).localeCompare(String(b.msp)));
+  },
+});
+
+dash.calc('selection', {
+  title: 'MSP retenues par les filtres',
+  description: 'Les MSP engagées, avec le niveau de leur dernière auto-évaluation enregistrée ici si elle est au moins aussi récente que le suivi, restreintes au département, à la CPAM et au niveau choisis en haut de page.',
+  inputs: ['msp', 'autoevals_tableau'],
+  fn: (msp, autoevals_tableau) => {
+    const p = dash.params();
+    const derniere = new Map();
+    autoevals_tableau.forEach((a) => { if (!derniere.has(a.finess)) derniere.set(a.finess, a); });
+    const avecNiveau = msp.map((r) => {
+      const a = derniere.get(r.finess);
+      if (a && (!r.date_auto_eval || String(a.date_remplissage) >= r.date_auto_eval)) return { ...r, niveau: a.niveau, date_auto_eval: a.date_remplissage };
+      return r;
+    });
+    return avecNiveau.filter((r) =>
+      (!p.departement || r.departement === p.departement) &&
+      (!p.cpam || r.cpam === p.cpam) &&
+      (!p.niveau || (p.niveau === 'Non évaluée' ? !r.niveau : r.niveau === p.niveau)));
+  },
+});
+
+dash.calc('kpis', {
+  title: 'Chiffres clés',
+  description: 'Comptes de MSP sur la sélection en cours.',
+  inputs: ['selection'],
+  fn: (selection) => {
+    const today = new Date().toISOString().slice(0, 10);
+    const n = selection.length;
+    const evaluees = selection.filter((r) => r.niveau).length;
+    return [{
+      msp_engagees: n,
+      evaluees,
+      part_evaluees: n ? Math.round((100 * evaluees) / n) : 0,
+      projet_sante: selection.filter((r) => r.vacc_projet_sante === 'Oui').length,
+      actions: selection.filter((r) => r.actions_en_place === 'Oui').length,
+      referent: selection.filter((r) => r.referent_qualite === 'Oui').length,
+      relances_retard: selection.filter((r) => r.date_relance && r.date_relance <= today && !(r.derniere_rencontre && r.derniere_rencontre >= r.date_relance)).length,
+    }];
+  },
+});
+
+dash.calc('niveaux', {
+  title: 'MSP par niveau d’auto-évaluation',
+  inputs: ['selection'],
+  fn: (selection) => {
+    const ordre = ['Structure engagée', 'Acteur vaccinal', 'Pilier prévention', 'Sentinelle santé', 'Non évaluée'];
+    return ordre.map((niveau) => ({ niveau, n: selection.filter((r) => (r.niveau || 'Non évaluée') === niveau).length }));
+  },
+});
+
+dash.calc('campagnes', {
+  title: 'MSP par campagne vaccinale',
+  inputs: ['selection'],
+  fn: (selection) => {
+    const c = new Map();
+    selection.forEach((r) => {
+      const items = r.campagnes ? r.campagnes.split(' ; ') : ['Aucune renseignée'];
+      items.forEach((t) => c.set(t, (c.get(t) || 0) + 1));
+    });
+    return [...c].map(([campagne, n]) => ({ campagne, n }))
+      .sort((a, b) => (a.campagne === 'Aucune renseignée') - (b.campagne === 'Aucune renseignée') || b.n - a.n);
+  },
+});
+
+dash.calc('types', {
+  title: 'MSP par type d’actions',
+  inputs: ['selection'],
+  fn: (selection) => ['Essentielle', 'Durable', 'Pérenne', 'Non renseigné']
+    .map((type) => ({ type, n: selection.filter((r) => (r.type_actions || 'Non renseigné') === type).length })),
+});
+
+dash.calc('formes', {
+  title: 'MSP selon la part de professionnels formés',
+  inputs: ['selection'],
+  fn: (selection) => ['1 ou 2', 'La moitié', 'Tous', 'Non renseigné']
+    .map((part) => ({ part, n: selection.filter((r) => (r.pros_formes || 'Non renseigné') === part).length })),
+});
+
+dash.calc('territoires', {
+  title: 'MSP engagées et auto-évaluées par département',
+  inputs: ['selection'],
+  fn: (selection) => {
+    const m = new Map();
+    selection.forEach((r) => {
+      const k = r.departement || 'Non renseigné';
+      const o = m.get(k) || { departement: k, engagees: 0, evaluees: 0 };
+      o.engagees += 1; if (r.niveau) o.evaluees += 1;
+      m.set(k, o);
+    });
+    return [...m.values()].sort((a, b) => b.engagees - a.engagees);
+  },
+});
+
+dash.calc('carte_points', {
+  title: 'MSP placées sur la carte',
+  description: 'Les MSP de la sélection, avec la position du centre de leur commune.',
+  inputs: ['selection', 'localisation'],
+  fn: (selection, localisation) => {
+    const pos = new Map(localisation.map((l) => [l.finess, l]));
+    return selection.map((r) => ({ r, l: pos.get(r.finess) }))
+      .filter(({ l }) => l && l.lat !== null && l.lon !== null)
+      .map(({ r, l }) => ({ finess: r.finess, msp: r.msp, commune: l.commune, departement: r.departement, niveau: r.niveau || 'Non évaluée', lat: Number(l.lat), lon: Number(l.lon) }));
+  },
+});
+
+dash.calc('relances', {
+  title: 'Relances programmées',
+  description: 'MSP de la sélection ayant une date de relance, la plus ancienne en premier.',
+  inputs: ['selection'],
+  fn: (selection) => {
+    const today = new Date().toISOString().slice(0, 10);
+    return selection.filter((r) => r.date_relance).map((r) => ({
+      finess: r.finess, msp: r.msp, departement: r.departement, date_relance: r.date_relance,
+      derniere_rencontre: r.derniere_rencontre, referents: r.referents, telephone: r.telephone,
+      statut: r.derniere_rencontre && r.derniere_rencontre >= r.date_relance ? 'Rencontrée depuis'
+        : r.date_relance <= today ? 'Dépassée' : 'À venir',
+    })).sort((a, b) => a.date_relance.localeCompare(b.date_relance) || a.msp.localeCompare(b.msp));
+  },
+});
+</script>
+
+<script>
+// Filtres
+dash.draw('f-departement', (sel) => {
+  const d = dash.data('msp');
+  const vals = d.status === 'ok' ? [...new Set(d.data.map((r) => r.departement).filter(Boolean))].sort() : [];
+  sel.replaceChildren(new Option('Tous les départements', ''), ...vals.map((v) => new Option(v, v)));
+  sel.value = dash.params().departement || '';
+  sel.onchange = () => dash.setParams({ departement: sel.value });
+});
+dash.draw('f-cpam', (sel) => {
+  const d = dash.data('msp');
+  const vals = d.status === 'ok' ? [...new Set(d.data.map((r) => r.cpam).filter(Boolean))].sort() : [];
+  sel.replaceChildren(new Option('Toutes les CPAM', ''), ...vals.map((v) => new Option(v, v)));
+  sel.value = dash.params().cpam || '';
+  sel.onchange = () => dash.setParams({ cpam: sel.value });
+});
+document.querySelectorAll('#f-niveau').forEach((s) => s.addEventListener('change', () => dash.setParams({ niveau: s.value })));
+document.querySelectorAll('#f-reset').forEach((b) => b.addEventListener('click', () => dash.resetParams()));
+dash.onData(() => {
+  const p = dash.params();
+  document.querySelectorAll('#f-niveau').forEach((s) => { if (document.activeElement !== s) s.value = p.niveau || ''; });
+});
+
+// Sommaire
+document.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => {
+  const t = document.getElementById(b.dataset.goto);
+  if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}));
+
+// Chiffres
+dash.draw('kpi', (el) => {
+  const d = dash.data('kpis');
+  if (d.status !== 'ok' || !d.data || !d.data[0]) { el.textContent = '—'; return; }
+  el.textContent = String(d.data[0][el.dataset.field]);
+});
+dash.onData(() => {
+  const d = dash.data('kpis');
+  const alerte = d.status === 'ok' && Array.isArray(d.data) && d.data[0] && d.data[0].relances_retard > 0;
+  document.querySelectorAll('#carte-relances').forEach((c) => c.classList.toggle('mv-alert', !!alerte));
+});
+dash.draw('sw-main', (el) => { el.style.backgroundColor = 'var(--mv-teal)'; });
+
+// Barres
+window.mvBars = (el, id, labelKey, valKey, onPick) => {
+  const d = dash.data(id);
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'Échec du chargement' : '—'; return; }
+  const rows = d.data || [];
+  const max = Math.max(1, ...rows.map((r) => r[valKey]));
+  el.replaceChildren(...rows.map((r) => {
+    const row = document.createElement('div'); row.className = 'mv-bar';
+    const lab = document.createElement('span'); lab.className = 'mv-bar-label'; lab.textContent = r[labelKey];
+    const track = document.createElement('div'); track.className = 'mv-track';
+    const fill = document.createElement('div'); fill.className = 'mv-fill';
+    fill.style.width = `${(100 * r[valKey]) / max}%`; fill.style.backgroundColor = 'var(--mv-teal)';
+    track.append(fill);
+    const val = document.createElement('span'); val.className = 'mv-val'; val.textContent = String(r[valKey]);
+    val.dataset.source = id; val.dataset.field = valKey; val.dataset.where = `${labelKey}=${window.mvEnc(r[labelKey])}`;
+    row.append(lab, track, val);
+    if (onPick) { row.style.cursor = 'pointer'; row.tabIndex = 0; row.setAttribute('role', 'button');
+      row.onclick = () => onPick(r); row.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(r); } }; }
+    return row;
+  }));
+};
+dash.draw('bars-niveaux', (el) => window.mvBars(el, 'niveaux', 'niveau', 'n', (r) => dash.setParams({ niveau: dash.params().niveau === r.niveau ? '' : r.niveau })));
+dash.draw('bars-campagnes', (el) => window.mvBars(el, 'campagnes', 'campagne', 'n'));
+dash.draw('bars-types', (el) => window.mvBars(el, 'types', 'type', 'n'));
+dash.draw('bars-formes', (el) => window.mvBars(el, 'formes', 'part', 'n'));
+dash.draw('bars-territoires', (el) => {
+  const d = dash.data('territoires');
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'Échec du chargement' : '—'; return; }
+  const rows = d.data || [];
+  const max = Math.max(1, ...rows.map((r) => r.engagees));
+  el.replaceChildren(...rows.map((r) => {
+    const row = document.createElement('div'); row.className = 'mv-bar';
+    const lab = document.createElement('span'); lab.className = 'mv-bar-label'; lab.textContent = r.departement;
+    const track = document.createElement('div'); track.className = 'mv-track';
+    const back = document.createElement('div'); back.className = 'mv-fill mv-back'; back.style.width = `${(100 * r.engagees) / max}%`;
+    const fill = document.createElement('div'); fill.className = 'mv-fill'; fill.style.width = `${(100 * r.evaluees) / max}%`; fill.style.backgroundColor = 'var(--mv-teal)';
+    track.append(back, fill);
+    const val = document.createElement('span'); val.className = 'mv-val';
+    const a = document.createElement('span'); a.textContent = String(r.evaluees);
+    a.dataset.source = 'territoires'; a.dataset.field = 'evaluees'; a.dataset.where = `departement=${window.mvEnc(r.departement)}`;
+    const b = document.createElement('span'); b.textContent = String(r.engagees);
+    b.dataset.source = 'territoires'; b.dataset.field = 'engagees'; b.dataset.where = `departement=${window.mvEnc(r.departement)}`;
+    val.append(a, document.createTextNode(' / '), b);
+    row.append(lab, track, val);
+    return row;
+  }));
+});
+
+// Carte
+window.mvCouleurNiveau = (niveau) => {
+  const i = window.mvOrdreNiveaux.indexOf(niveau);
+  if (i < 0) return 'var(--cds-chart-muted)';
+  return ['#EEDD4E', '#8FD3D7', '#2FA9B0', '#176670'][i];
+};
+dash.draw('sw-niveau', (el) => { el.style.backgroundColor = window.mvCouleurNiveau(el.dataset.niveau || 'Non évaluée'); });
+dash.draw('carte', (el) => {
+  const pts = dash.data('carte_points');
+  const geo = dash.data('contours');
+  if (pts.status !== 'ok' || geo.status !== 'ok' || !geo.data || !Array.isArray(pts.data)) {
+    el.textContent = (pts.status === 'error' || geo.status === 'error') ? 'Échec du chargement' : '—';
+    return;
+  }
+  const w = Math.max(280, el.clientWidth || 600);
+  const proj = d3.geoMercator().fitWidth(w - 8, geo.data);
+  const path = d3.geoPath(proj);
+  const b = path.bounds(geo.data);
+  const h = Math.ceil(b[1][1] + 6);
+  el.replaceChildren();
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${w} ${h}`).attr('role', 'img')
+    .attr('aria-label', `Carte des Hauts-de-France montrant ${pts.data.length} MSP engagées, colorées selon leur niveau d’auto-évaluation`);
+  svg.append('g').selectAll('path').data(geo.data.features).join('path').attr('class', 'mv-dept').attr('d', path);
+  svg.append('g').selectAll('text').data(geo.data.features).join('text').attr('class', 'mv-dept-label')
+    .attr('x', (f) => path.centroid(f)[0]).attr('y', (f) => path.centroid(f)[1]).text((f) => f.properties.nom);
+  // MSP d'une même commune : léger décalage en cercle pour qu'elles restent visibles
+  const groupes = d3.group(pts.data, (p) => `${p.lat},${p.lon}`);
+  const places = [];
+  groupes.forEach((g) => {
+    const [x0, y0] = proj([g[0].lon, g[0].lat]);
+    g.forEach((p, i) => {
+      const a = (2 * Math.PI * i) / g.length;
+      const rr = g.length > 1 ? 7 : 0;
+      places.push({ p, x: x0 + rr * Math.cos(a), y: y0 + rr * Math.sin(a) });
+    });
+  });
+  const tip = d3.select(el).append('div').attr('class', 'mv-tip').style('display', 'none');
+  const montrer = (event, d) => {
+    tip.style('display', null);
+    tip.selectAll('*').remove();
+    tip.append('b').text(d.p.msp);
+    tip.append('span').text(`${d.p.commune || ''} · ${d.p.departement || ''}`);
+    tip.append('span').text(d.p.niveau);
+    const r = el.getBoundingClientRect();
+    const sx = r.width / w;
+    let left = d.x * sx + 10; let top = d.y * sx + 10;
+    const tw = tip.node().offsetWidth; const th = tip.node().offsetHeight;
+    if (left + tw > r.width) left = d.x * sx - tw - 10;
+    if (top + th > r.height) top = d.y * sx - th - 10;
+    tip.style('left', `${Math.max(0, left)}px`).style('top', `${Math.max(0, top)}px`);
+  };
+  svg.append('g').selectAll('circle').data(places).join('circle')
+    .attr('cx', (d) => d.x).attr('cy', (d) => d.y).attr('r', 6)
+    .attr('tabindex', 0).attr('aria-label', (d) => `${d.p.msp}, ${d.p.niveau}`)
+    .style('fill', (d) => window.mvCouleurNiveau(d.p.niveau))
+    .on('mouseenter focus', montrer)
+    .on('mouseleave blur', () => tip.style('display', 'none'))
+    .on('click', (event, d) => window.mvOuvrirFiche(d.p.finess))
+    .on('keydown', (event, d) => { if (event.key === 'Enter') window.mvOuvrirFiche(d.p.finess); });
+});
+
+// Ouvrir une fiche
+window.mvOuvrirFiche = (finess) => {
+  window.mvState.fiche = finess;
+  document.querySelectorAll('#fiche-vide').forEach((p) => { p.hidden = !!finess; });
+  document.querySelectorAll('#fiche-contenu').forEach((c) => { c.hidden = !finess; });
+  dash.draw('fv'); dash.draw('fv-lien'); dash.draw('engagement');
+  const f = document.getElementById('fiche');
+  if (f && finess) f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+// Tableau MSP par MSP
+document.querySelectorAll('#masquer-non-evaluees').forEach((c) => c.addEventListener('change', () => { window.mvState.masquer = c.checked; dash.draw('engagement'); }));
+dash.draw('engagement', (tbody) => {
+  const d = dash.data('selection');
+  if (d.status !== 'ok' || !Array.isArray(d.data)) { tbody.replaceChildren(); return; }
+  const crit = [
+    ['referent_qualite', (r) => (r.referent_qualite === 'Oui' ? ['ok', 'Oui'] : ['non', 'Non'])],
+    ['vacc_projet_sante', (r) => (r.vacc_projet_sante === 'Oui' ? ['ok', 'Oui'] : ['non', 'Non'])],
+    ['campagnes', (r) => (r.campagnes ? ['ok', 'Oui'] : ['non', 'Non'])],
+    ['actions_en_place', (r) => (r.actions_en_place === 'Oui' ? ['ok', 'Oui'] : ['non', 'Non'])],
+    ['pros_formes', (r) => (r.pros_formes === 'Tous' ? ['ok', 'Tous'] : r.pros_formes ? ['partiel', r.pros_formes] : ['non', 'Non'])],
+    ['implication_usagers', (r) => (r.implication_usagers === 'Oui' ? ['ok', 'Oui'] : ['non', 'Non'])],
+    ['comite_usagers', (r) => (r.comite_usagers === 'Oui' ? ['ok', 'Oui'] : ['non', 'Non'])],
+  ];
+  const rang = (r) => (r.niveau ? window.mvOrdreNiveaux.indexOf(r.niveau) + 1 : 0);
+  const score = (r) => crit.reduce((s, [, f]) => s + ({ ok: 1, partiel: 0.5, non: 0 })[f(r)[0]], 0);
+  const rows = d.data.filter((r) => !window.mvState.masquer || r.niveau)
+    .sort((a, b) => rang(b) - rang(a) || score(b) - score(a) || a.msp.localeCompare(b.msp));
+  tbody.replaceChildren(...rows.map((r) => {
+    const tr = document.createElement('tr'); tr.dataset.key = window.mvEnc(r.finess || '');
+    if (window.mvState.fiche === r.finess) tr.className = 'mv-sel';
+    tr.tabIndex = 0;
+    const td = (txt, cls) => { const c = document.createElement('td'); c.textContent = txt; if (cls) c.className = cls; return c; };
+    const nom = td(r.msp);
+    const niv = document.createElement('td'); const badge = document.createElement('span'); badge.className = 'mv-badge'; badge.textContent = r.niveau || 'Non évaluée'; niv.append(badge);
+    tr.append(nom, td(r.departement || '—'), niv, ...crit.map(([, f]) => { const [cls, txt] = f(r); return td(txt, `mv-c ${cls}`); }));
+    tr.onclick = () => window.mvOuvrirFiche(r.finess);
+    tr.onkeydown = (e) => { if (e.key === 'Enter') window.mvOuvrirFiche(r.finess); };
+    return tr;
+  }));
+});
+
+// Fiche
+window.mvFicheRow = () => {
+  const d = dash.data('selection');
+  if (d.status !== 'ok' || !window.mvState.fiche) return null;
+  return d.data.find((r) => r.finess === window.mvState.fiche) || null;
+};
+dash.draw('fv', (el) => {
+  const r = window.mvFicheRow();
+  const f = el.dataset.field;
+  if (!r) { el.textContent = '—'; return; }
+  el.dataset.source = 'selection'; el.dataset.where = `finess=${window.mvEnc(r.finess)}`;
+  const v = r[f];
+  if (v === null || v === undefined || v === '') { el.textContent = '—'; return; }
+  if (['derniere_rencontre', 'date_relance', 'date_auto_eval'].includes(f)) el.textContent = window.mvDate(v);
+  else if (f === 'pistes') el.textContent = String(v).replace(/\s*•\s*/g, '\n• ').trim();
+  else el.textContent = String(v);
+});
+dash.draw('fv-lien', (el) => {
+  const r = window.mvFicheRow();
+  const v = r && r.plexus;
+  if (v && /^https:\/\//.test(v)) { el.textContent = 'Ouvrir le dossier'; el.setAttribute('href', v); el.dataset.source = 'msp'; el.dataset.where = `finess=${window.mvEnc(r.finess)}`; }
+  else { el.textContent = '—'; el.removeAttribute('href'); }
+});
+
+// Relances
+dash.draw('relances', (tbody) => {
+  const d = dash.data('relances');
+  if (d.status !== 'ok' || !Array.isArray(d.data)) { tbody.replaceChildren(); return; }
+  tbody.replaceChildren(...d.data.map((r) => {
+    const tr = document.createElement('tr'); tr.dataset.key = window.mvEnc(r.finess || ''); tr.tabIndex = 0;
+    const td = (txt, cls) => { const c = document.createElement('td'); c.textContent = txt; if (cls) c.className = cls; return c; };
+    tr.append(td(r.statut, r.statut === 'Dépassée' ? 'mv-late' : ''), td(window.mvDate(r.date_relance)), td(r.msp), td(r.departement || '—'),
+      td(window.mvDate(r.derniere_rencontre)), td(r.referents || '—'), td(r.telephone || '—'));
+    tr.onclick = () => window.mvOuvrirFiche(r.finess);
+    tr.onkeydown = (e) => { if (e.key === 'Enter') window.mvOuvrirFiche(r.finess); };
+    return tr;
+  }));
+});
+</script>
+
+<script>
+window.mvState.bilan = window.mvState.bilan || null;
+window.mvLireForm = () => {
+  const f = document.getElementById('ae-form');
+  const out = { axes: { pilotage: 0, actions: 0, si: 0, evaluation: 0 }, total: 0, repondus: 0 };
+  if (!f) return out;
+  f.querySelectorAll('input[type=radio]:checked').forEach((i) => { const p = Number(i.value); out.axes[i.dataset.axe] += p; out.total += p; out.repondus += 1; });
+  return out;
+};
+dash.draw('ae-score', (el) => {
+  const s = window.mvLireForm();
+  const a = el.dataset.axe;
+  el.textContent = String(a === 'total' ? s.total : a === 'repondus' ? s.repondus : s.axes[a]);
+});
+dash.draw('ae-niveau', (el) => {
+  const s = window.mvLireForm();
+  el.textContent = s.repondus === 26 ? window.mvPalier(s.total) : 'à compléter';
+});
+dash.draw('ae-msp', (sel) => {
+  const d = dash.data('msp');
+  const cur = sel.value;
+  const rows = d.status === 'ok' ? [...d.data].sort((a, b) => a.msp.localeCompare(b.msp)) : [];
+  sel.replaceChildren(new Option('Choisir une MSP…', ''), ...rows.map((r) => new Option(r.msp, r.finess)));
+  sel.value = rows.some((r) => r.finess === cur) ? cur : '';
+});
+document.querySelectorAll('#ae-form').forEach((f) => {
+  f.addEventListener('change', () => { dash.draw('ae-score'); dash.draw('ae-niveau'); });
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const show = (id) => ['ae-msg-ok', 'ae-msg-incomplet', 'ae-msg-refus'].forEach((m) => document.querySelectorAll(`#${m}`).forEach((p) => { p.hidden = m !== id; }));
+    const fd = new FormData(f);
+    const finess = String(fd.get('finess') || '');
+    const annee = Number(fd.get('annee'));
+    const date = String(fd.get('date_remplissage') || '');
+    const s = window.mvLireForm();
+    if (!finess || !/^[0-9A-Za-z]+$/.test(finess) || !(annee >= 2024 && annee <= 2035) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || s.repondus !== 26) { show('ae-msg-incomplet'); return; }
+    const d = dash.data('msp');
+    const m = d.status === 'ok' ? d.data.find((r) => r.finess === finess) : null;
+    const row = { finess, msp: m ? m.msp : finess, annee, date_remplissage: date, rempli_par: String(fd.get('rempli_par') || '').trim(),
+      actions_realisees: fd.getAll('actions_realisees').join(' ; ') };
+    window.mvGrille.forEach((ax) => ax.criteres.forEach((c) => {
+      const i = f.querySelector(`input[name="${c.cle}"]:checked`);
+      row[`p_${c.cle}`] = Number(i.value);
+      row[`r_${c.cle}`] = (c.options.find((o) => String(o[1]) === i.value) || [''])[0];
+    }));
+    window.mvLibres.forEach(([k]) => { row[k] = String(fd.get(k) || '').trim(); });
+    let ok = true;
+    try {
+      const db = await claude.use('db');
+      await db.doc(`data/mspv/autoevaluations/${finess}-${annee}`).set(row);
+    } catch { ok = false; }
+    if (ok) { f.reset(); window.mvState.bilan = `${finess}-${annee}`; show('ae-msg-ok'); dash.draw('ae-score'); dash.draw('ae-niveau'); }
+    else show('ae-msg-refus');
+  });
+});
+dash.onData(() => {
+  const d = dash.data('autoevals_tableau');
+  const vide = !(d.status === 'ok' && Array.isArray(d.data) && d.data.length);
+  document.querySelectorAll('#ae-histo-vide').forEach((p) => { p.hidden = !vide; });
+  const sel = vide ? null : d.data.find((r) => r.cle === window.mvState.bilan);
+  document.querySelectorAll('#bilan-vide').forEach((p) => { p.hidden = !!sel; });
+  document.querySelectorAll('#bilan-contenu').forEach((c) => { c.hidden = !sel; });
+});
+window.mvOuvrirBilan = (cle) => {
+  window.mvState.bilan = cle;
+  document.querySelectorAll('#bilan-vide').forEach((p) => { p.hidden = true; });
+  document.querySelectorAll('#bilan-contenu').forEach((c) => { c.hidden = false; });
+  dash.draw('ae-historique'); dash.draw('bilan-titre'); dash.draw('bilan-axes'); dash.draw('bilan-detail');
+  const b = document.getElementById('bilan'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+dash.draw('ae-historique', (tbody) => {
+  const d = dash.data('autoevals_tableau');
+  if (d.status !== 'ok' || !Array.isArray(d.data)) { tbody.replaceChildren(); return; }
+  tbody.replaceChildren(...d.data.map((r) => {
+    const tr = document.createElement('tr'); tr.dataset.key = window.mvEnc(r.cle); tr.tabIndex = 0;
+    if (window.mvState.bilan === r.cle) tr.className = 'mv-sel';
+    const td = (t, cls) => { const c = document.createElement('td'); c.textContent = t; if (cls) c.className = cls; return c; };
+    const evo = r.evolution === null ? '—' : (r.evolution > 0 ? `+${r.evolution}` : String(r.evolution));
+    tr.append(td(r.msp), td(String(r.annee)), td(window.mvDate(r.date_remplissage)), td(String(r.pilotage), 'mv-num'), td(String(r.actions), 'mv-num'), td(String(r.si), 'mv-num'), td(String(r.evaluation), 'mv-num'), td(String(r.total), 'mv-num mv-strong'), td(evo, 'mv-num'), td(r.niveau));
+    tr.onclick = () => window.mvOuvrirBilan(r.cle);
+    tr.onkeydown = (e) => { if (e.key === 'Enter') window.mvOuvrirBilan(r.cle); };
+    return tr;
+  }));
+});
+window.mvBilanRow = () => { const d = dash.data('autoevals_tableau'); return d.status === 'ok' && Array.isArray(d.data) ? d.data.find((r) => r.cle === window.mvState.bilan) || null : null; };
+dash.draw('bilan-titre', (el) => { const r = window.mvBilanRow(); el.textContent = r ? `${r.msp} · ${r.annee} · ${r.total} / 103 · ${r.niveau}` : '—'; });
+dash.draw('bilan-axes', (el) => {
+  const r = window.mvBilanRow();
+  if (!r) { el.replaceChildren(); return; }
+  el.replaceChildren(...window.mvGrille.map((ax) => {
+    const row = document.createElement('div'); row.className = 'mv-bar';
+    const lab = document.createElement('span'); lab.className = 'mv-bar-label'; lab.textContent = ax.titre;
+    const track = document.createElement('div'); track.className = 'mv-track';
+    const fill = document.createElement('div'); fill.className = 'mv-fill'; fill.style.width = `${(100 * r[ax.cle]) / ax.max}%`; fill.style.backgroundColor = 'var(--mv-teal)';
+    track.append(fill);
+    const val = document.createElement('span'); val.className = 'mv-val';
+    const v = document.createElement('span'); v.textContent = String(r[ax.cle]);
+    v.dataset.source = 'autoevals_tableau'; v.dataset.field = ax.cle; v.dataset.where = `cle=${window.mvEnc(r.cle)}`;
+    val.append(v, document.createTextNode(` / ${ax.max}`));
+    row.append(lab, track, val);
+    return row;
+  }));
+});
+dash.draw('bilan-detail', (el) => {
+  const d = dash.data('autoevals');
+  const r = d.status === 'ok' ? d.data.find((x) => x.id === window.mvState.bilan) : null;
+  if (!r) { el.replaceChildren(); return; }
+  const parts = [];
+  window.mvGrille.forEach((ax) => {
+    const h = document.createElement('h4'); h.textContent = ax.titre; parts.push(h);
+    const dl = document.createElement('dl');
+    ax.criteres.forEach((c) => {
+      const max = Math.max(...c.options.map((o) => o[1]));
+      const w = document.createElement('div');
+      const dt = document.createElement('dt'); dt.textContent = c.critere;
+      const dd = document.createElement('dd');
+      const t = document.createElement('span'); t.textContent = r[`r_${c.cle}`] || '—';
+      const p = document.createElement('span'); p.className = 'mv-pts'; p.textContent = String(r[`p_${c.cle}`]);
+      p.dataset.source = 'autoevals'; p.dataset.field = `p_${c.cle}`; p.dataset.where = `id=${window.mvEnc(r.id)}`;
+      dd.append(t, document.createTextNode(' · '), p, document.createTextNode(` / ${max}`));
+      w.append(dt, dd); dl.append(w);
+    });
+    parts.push(dl);
+  });
+  const h = document.createElement('h4'); h.textContent = 'Actions réalisées et plan d’action'; parts.push(h);
+  const dl = document.createElement('dl');
+  [['actions_realisees', 'Actions réalisées'], ...window.mvLibres, ['rempli_par', 'Remplie par']].forEach(([k, lbl]) => {
+    const w = document.createElement('div'); w.className = 'mv-wide';
+    const dt = document.createElement('dt'); dt.textContent = lbl;
+    const dd = document.createElement('dd'); dd.textContent = r[k] || '—';
+    w.append(dt, dd); dl.append(w);
+  });
+  parts.push(dl);
+  el.replaceChildren(...parts);
+});
+</script>
+
+<script>
+(function () {
+  const statut = (t) => { const s = document.getElementById('statut-suivi'); if (s) s.textContent = t; };
+  const fmt = (iso) => new Date(iso).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+  const info = window.mvSite.infoSuivi();
+  if (info) statut(`${info.rows.length} MSP engagées · ${info.fichier} · importé le ${fmt(info.le)}`);
+  document.getElementById('fichier-suivi').addEventListener('change', async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    statut('Lecture du fichier…');
+    try { const rows = await window.mvLireExport(f); const i = window.mvSite.chargerSuivi(rows, f.name); statut(`${rows.length} MSP engagées · ${f.name} · importé le ${fmt(i.le)}`); }
+    catch (err) { statut(`Import impossible : ${err.message}. Vérifiez qu’il s’agit bien de l’export de la liste « Suivi MSPV ».`); }
+    e.target.value = '';
+  });
+  document.getElementById('oublier-suivi').addEventListener('click', () => { window.mvSite.oublierSuivi(); statut('Données oubliées sur cet ordinateur.'); });
+  const aeStatut = (t) => { const s = document.getElementById('ae-statut'); if (s) s.textContent = t; };
+  document.getElementById('ae-exporter').addEventListener('click', () => {
+    const data = window.mvSite.autoevals();
+    const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `autoevaluations_mspv_${new Date().toISOString().slice(0, 10)}.json`; document.body.append(a); a.click(); a.remove();
+    aeStatut(`${Object.keys(data).length} auto-évaluation(s) exportée(s).`);
+  });
+  document.getElementById('ae-importer').addEventListener('change', async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const recu = JSON.parse(await f.text());
+      if (!recu || typeof recu !== 'object' || Array.isArray(recu)) throw new Error('format');
+      const tout = { ...window.mvSite.autoevals() };
+      let n = 0;
+      Object.entries(recu).forEach(([id, r]) => { if (/^[0-9A-Za-z]+-\d{4}$/.test(id) && r && r.finess) { tout[id] = r; n += 1; } });
+      window.mvSite.remplacerAutoevals(tout);
+      aeStatut(`${n} auto-évaluation(s) importée(s).`);
+    } catch { aeStatut('Fichier non reconnu : utilisez un fichier exporté depuis ce tableau de bord.'); }
+    e.target.value = '';
+  });
+})();
+</script>
+</body>
+</html>

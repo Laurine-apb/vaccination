@@ -8,6 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💉</text></svg>">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.18.0/lib/msal-browser.min.js"></script>
 <style>
 :root {
   color-scheme: light;
@@ -39,6 +40,8 @@ textarea.dash-input { resize: vertical; }
 .mv-import { border: 2px dashed var(--mv-teal, #2FA9B0); }
 .mv-import-row { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); align-items: center; margin-top: var(--cds-gap-sm); }
 .mv-file { font-size: var(--cds-font-size-caption); }
+.mv-reglages { margin-top: var(--cds-gap-md); }
+.mv-reglages summary { cursor: pointer; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-bottom: var(--cds-gap-sm); }
 .mv-statut { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
 </style>
 </head>
@@ -170,13 +173,31 @@ textarea.dash-input { resize: vertical; }
 
   <section id="donnees" class="mv-panel mv-import">
     <h2>Données du suivi</h2>
-    <p class="mv-note">Pour protéger les coordonnées des référents, aucune donnée de suivi n’est publiée sur ce site. Importez l’export Excel de la liste SharePoint « Suivi MSPV » (Exporter → Exporter vers Excel ou CSV) : le fichier est lu dans votre navigateur et n’est envoyé nulle part. Il est gardé sur cet ordinateur jusqu’à ce que vous cliquiez sur « Oublier ».</p>
+    <p class="mv-note">Le tableau de bord lit directement la liste SharePoint « Suivi MSPV » avec votre compte Microsoft FEMAS. Aucune donnée n’est publiée sur ce site : chaque personne ne voit que ce que son compte l’autorise à lire dans SharePoint. Les auto-évaluations enregistrées ici sont partagées dans une liste SharePoint voisine.</p>
     <div class="mv-import-row">
-      <label class="mv-btn" for="fichier-suivi">Importer l’export SharePoint</label>
-      <input type="file" id="fichier-suivi" accept=".xlsx,.xls,.csv" class="mv-file" hidden>
-      <button type="button" class="mv-btn" id="oublier-suivi">Oublier les données</button>
-      <span class="mv-statut" id="statut-suivi">Aucune donnée importée.</span>
+      <button type="button" class="mv-btn mv-btn-main" id="sp-connecter">Se connecter avec Microsoft</button>
+      <button type="button" class="mv-btn" id="sp-actualiser" hidden>Actualiser</button>
+      <button type="button" class="mv-btn" id="sp-deconnecter" hidden>Se déconnecter</button>
+      <span class="mv-statut" id="statut-sp">Non connectée.</span>
     </div>
+    <details class="mv-reglages">
+      <summary>Paramètres SharePoint et import manuel</summary>
+      <div class="mv-ae-head">
+        <label>Adresse SharePoint<input class="dash-input" id="sp-host" type="text" autocomplete="off"></label>
+        <label>Chemin du site<input class="dash-input" id="sp-site" type="text" autocomplete="off"></label>
+        <label>Nom de la liste<input class="dash-input" id="sp-liste" type="text" autocomplete="off"></label>
+      </div>
+      <div class="mv-import-row">
+        <button type="button" class="mv-btn" id="sp-enregistrer-conf">Enregistrer les paramètres</button>
+      </div>
+      <p class="mv-note">Sans connexion Microsoft, vous pouvez toujours importer un export Excel de la liste : il est lu dans votre navigateur et gardé sur cet ordinateur.</p>
+      <div class="mv-import-row">
+        <label class="mv-btn" for="fichier-suivi">Importer un export Excel</label>
+        <input type="file" id="fichier-suivi" accept=".xlsx,.xls,.csv" class="mv-file" hidden>
+        <button type="button" class="mv-btn" id="oublier-suivi">Oublier les données</button>
+        <span class="mv-statut" id="statut-suivi"></span>
+      </div>
+    </details>
   </section>
 
   <nav class="mv-nav" id="sommaire" aria-label="Aller à">
@@ -418,7 +439,7 @@ textarea.dash-input { resize: vertical; }
       </div>
       <p class="mv-msg mv-ok" id="ae-msg-ok" hidden>Auto-évaluation enregistrée. Elle apparaît dans l’historique ci-dessous.</p>
       <p class="mv-msg mv-err" id="ae-msg-incomplet" hidden>Choisissez la MSP, l’année et la date, puis répondez aux 26 critères avant d’enregistrer.</p>
-      <p class="mv-msg mv-err" id="ae-msg-refus" hidden>L’auto-évaluation n’a pas été enregistrée : le navigateur refuse le stockage local (navigation privée ?).</p>
+      <p class="mv-msg mv-err" id="ae-msg-refus" hidden>L’auto-évaluation n’a pas pu être envoyée vers SharePoint : elle est gardée sur cet ordinateur et sera envoyée à la prochaine actualisation.</p>
       <p class="mv-note">Niveaux : Structure engagée jusqu’à 44 points, Acteur vaccinal de 45 à 63, Pilier prévention de 64 à 82, Sentinelle santé à partir de 83.</p>
     </form>
   </section>
@@ -426,7 +447,7 @@ textarea.dash-input { resize: vertical; }
   <section id="historique">
     <h2>Auto-évaluations enregistrées</h2>
     <p class="mv-note">La plus récente en premier. L’évolution compare le score à l’auto-évaluation précédente de la même MSP. Cliquez sur une ligne pour afficher le bilan.</p>
-    <p class="mv-note">Les auto-évaluations saisies ici sont gardées dans ce navigateur. Pour les partager avec l’équipe, exportez-les et déposez le fichier sur SharePoint ; vos collègues l’importent ensuite de leur côté.</p>
+    <p class="mv-note">Une fois connectée avec Microsoft, les auto-évaluations sont enregistrées dans SharePoint et partagées avec l’équipe. Hors connexion, elles restent sur cet ordinateur ; l’export et l’import servent de sauvegarde.</p>
     <div class="mv-import-row">
       <button type="button" class="mv-btn" id="ae-exporter">Exporter les auto-évaluations</button>
       <label class="mv-btn" for="ae-importer">Importer des auto-évaluations</label>
@@ -550,6 +571,7 @@ window.MSPV_CONTOURS = {"type":"FeatureCollection","features":[{"type":"Feature"
           const tout = lire(CLE_AE, {}); tout[id] = row;
           if (!ecrire(CLE_AE, tout)) throw new Error('stockage');
           window.mvSite.remplacerAutoevals(tout);
+          if (window.mvSP && window.mvSP.connecte()) await window.mvSP.enregistrer(id, row);
         },
       }),
     }),
@@ -578,7 +600,9 @@ window.MSPV_CONTOURS = {"type":"FeatureCollection","features":[{"type":"Feature"
     const buf = await file.arrayBuffer();
     const wb = XLSX.read(buf, { type: 'array', cellDates: true });
     const ws = wb.Sheets[wb.SheetNames[0]];
-    const grille = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null });
+    return window.mvLireGrille(XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null }));
+  };
+  window.mvLireGrille = (grille) => {
     const iTete = grille.findIndex((r) => r.some((c) => norm(c) === 'nom de la msp'));
     if (iTete < 0) throw new Error('Colonne « Nom de la MSP » introuvable');
     const tete = grille[iTete].map(norm);
@@ -1166,6 +1190,168 @@ dash.draw('bilan-detail', (el) => {
       aeStatut(`${n} auto-évaluation(s) importée(s).`);
     } catch { aeStatut('Fichier non reconnu : utilisez un fichier exporté depuis ce tableau de bord.'); }
     e.target.value = '';
+  });
+})();
+</script>
+<script>
+// Connexion directe à la liste SharePoint (Microsoft Graph), avec l'application Azure AD des outils FEMAS
+(function () {
+  const MSAL_CONFIG = {
+    auth: {
+      clientId: 'fd945b81-274c-4ffc-9c60-67f17fb3d1ee',
+      authority: 'https://login.microsoftonline.com/2fd5f607-3a7c-4f83-bcf4-f93150a483d3',
+      redirectUri: window.location.origin + window.location.pathname,
+    },
+    cache: { cacheLocation: 'localStorage' },
+  };
+  const SCOPES = ['https://graph.microsoft.com/Sites.ReadWrite.All', 'https://graph.microsoft.com/User.Read'];
+  const G = 'https://graph.microsoft.com/v1.0';
+  const CLE_CONF = 'mspv-sharepoint-config-v1';
+  const DEFAUT = { host: 'femashdf-my.sharepoint.com', sitePath: '/personal/eveanne_dacquet_femas-hdf_fr', listName: 'Essai suivi MSPV' };
+  const conf = () => { try { return { ...DEFAUT, ...JSON.parse(localStorage.getItem(CLE_CONF) || '{}') }; } catch { return { ...DEFAUT }; } };
+  const etat = { compte: null, siteId: null, listeAE: null, index: {}, connecte: false };
+  let inst = null;
+
+  const statut = (t) => { const s = document.getElementById('statut-sp'); if (s) s.textContent = t; };
+  const boutons = () => {
+    const c = etat.connecte;
+    document.querySelectorAll('#sp-connecter').forEach((b) => { b.hidden = c; });
+    document.querySelectorAll('#sp-actualiser, #sp-deconnecter').forEach((b) => { b.hidden = !c; });
+  };
+  const msalPret = async () => {
+    if (!window.msal) throw new Error('bibliothèque de connexion Microsoft non chargée');
+    if (!inst) { inst = new msal.PublicClientApplication(MSAL_CONFIG); await inst.initialize(); }
+    return inst;
+  };
+  const jeton = async () => {
+    const i = await msalPret();
+    try { return (await i.acquireTokenSilent({ scopes: SCOPES, account: etat.compte })).accessToken; }
+    catch { return (await i.acquireTokenPopup({ scopes: SCOPES })).accessToken; }
+  };
+  const graph = async (url, options = {}, essai = 1) => {
+    const t = await jeton();
+    const r = await fetch(url.startsWith('http') ? url : G + url, { ...options, headers: { ...(options.headers || {}), Authorization: `Bearer ${t}`, 'Content-Type': 'application/json' } });
+    if (!r.ok) {
+      if ([429, 500, 502, 503, 504].includes(r.status) && essai < 4) { await new Promise((ok) => setTimeout(ok, essai * 800)); return graph(url, options, essai + 1); }
+      let msg = `${r.status}`; try { msg += ' ' + ((await r.json()).error || {}).message; } catch {}
+      const e = new Error(msg); e.status = r.status; throw e;
+    }
+    return r.status === 204 ? null : r.json();
+  };
+  const tous = async (url) => { const out = []; let u = url; while (u) { const p = await graph(u); out.push(...(p.value || [])); u = p['@odata.nextLink']; } return out; };
+  const trouverListe = async (nom) => {
+    const listes = await tous(`/sites/${etat.siteId}/lists?$select=id,name,displayName&$top=200`);
+    const n = nom.trim().toLowerCase();
+    return listes.find((l) => (l.displayName || '').trim().toLowerCase() === n || (l.name || '').trim().toLowerCase() === n) || null;
+  };
+
+  // Valeur SharePoint -> valeur comparable à l'export Excel
+  const valeur = (v) => {
+    if (v === null || v === undefined) return null;
+    if (typeof v === 'boolean' || typeof v === 'number') return v;
+    if (typeof v === 'string') return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(v) ? new Date(v) : v;
+    if (Array.isArray(v)) return JSON.stringify(v.map((x) => (x && typeof x === 'object' ? x.LookupValue || x.DisplayName || x.Email || '' : x)));
+    if (typeof v === 'object') { if (v.Url) return v.Url; if (v.DisplayName) return JSON.stringify(v); if (v.LookupValue) return v.LookupValue; }
+    return String(v);
+  };
+
+  const chargerSuivi = async () => {
+    const c = conf();
+    statut('Connexion au site SharePoint…');
+    const site = await graph(`/sites/${c.host}:${c.sitePath}`);
+    etat.siteId = site.id;
+    const liste = await trouverListe(c.listName);
+    if (!liste) throw new Error(`liste « ${c.listName} » introuvable sur ce site`);
+    statut('Lecture de la liste…');
+    const colonnes = await tous(`/sites/${etat.siteId}/lists/${liste.id}/columns?$select=name,displayName,hidden,readOnly&$top=500`);
+    const utiles = colonnes.filter((col) => !col.hidden);
+    const items = await tous(`/sites/${etat.siteId}/lists/${liste.id}/items?$expand=fields&$top=999`);
+    const grille = [utiles.map((col) => col.displayName), ...items.map((it) => utiles.map((col) => valeur(it.fields[col.name])))];
+    const rows = window.mvLireGrille(grille);
+    window.mvSite.chargerSuivi(rows, `SharePoint · ${c.listName}`);
+    return rows.length;
+  };
+
+  // Auto-évaluations partagées : liste « <liste de suivi> - Autoevaluations »
+  const nomListeAE = () => `${conf().listName} - Autoevaluations`;
+  const preparerListeAE = async () => {
+    let l = await trouverListe(nomListeAE());
+    if (!l) {
+      l = await graph(`/sites/${etat.siteId}/lists`, { method: 'POST', body: JSON.stringify({
+        displayName: nomListeAE(), list: { template: 'genericList' },
+        columns: [{ name: 'CleUnique', text: {} }, { name: 'Finess', text: {} }, { name: 'Annee', number: { decimalPlaces: 'none' } },
+          { name: 'DonneesJSON', text: { allowMultipleLines: true, linesForEditing: 6 } }] }) });
+    }
+    etat.listeAE = l.id;
+  };
+  const chargerAE = async () => {
+    const items = await tous(`/sites/${etat.siteId}/lists/${etat.listeAE}/items?$expand=fields($select=CleUnique,DonneesJSON)&$top=999`);
+    const distant = {}; etat.index = {};
+    items.forEach((it) => { const k = it.fields.CleUnique; if (!k) return; etat.index[k] = it.id; try { distant[k] = JSON.parse(it.fields.DonneesJSON); } catch {} });
+    const local = window.mvSite.autoevals();
+    const aEnvoyer = Object.keys(local).filter((k) => !distant[k]);
+    for (const k of aEnvoyer) await envoyerAE(k, local[k]);
+    window.mvSite.remplacerAutoevals({ ...local, ...distant });
+    return Object.keys({ ...local, ...distant }).length;
+  };
+  const envoyerAE = async (cle, row) => {
+    const champs = { Title: `${row.msp} ${row.annee}`, CleUnique: cle, Finess: String(row.finess), Annee: Number(row.annee), DonneesJSON: JSON.stringify(row) };
+    if (etat.index[cle]) await graph(`/sites/${etat.siteId}/lists/${etat.listeAE}/items/${etat.index[cle]}/fields`, { method: 'PATCH', body: JSON.stringify(champs) });
+    else { const it = await graph(`/sites/${etat.siteId}/lists/${etat.listeAE}/items`, { method: 'POST', body: JSON.stringify({ fields: champs }) }); etat.index[cle] = it.id; }
+  };
+
+  const synchroniser = async () => {
+    const n = await chargerSuivi();
+    let ae = '';
+    try { await preparerListeAE(); const k = await chargerAE(); ae = ` · ${k} auto-évaluation(s) partagée(s)`; }
+    catch (e) { etat.listeAE = null; ae = ' · auto-évaluations gardées sur cet ordinateur (liste partagée inaccessible)'; console.warn(e); }
+    const h = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    statut(`Connectée en tant que ${etat.compte.username} · ${n} MSP engagées lues dans « ${conf().listName} » à ${h}${ae}`);
+  };
+  const echec = (e) => {
+    const m = String(e && e.message || e);
+    if (/AADSTS50011|redirect/i.test(m)) statut('Connexion refusée : l’adresse de ce site n’est pas encore autorisée dans l’application Azure AD FEMAS (voir README).');
+    else if (/403|accessDenied/i.test(m)) statut('Accès refusé : votre compte n’a pas accès à cette liste SharePoint.');
+    else if (/user_cancelled|popup/i.test(m)) statut('Connexion annulée ou fenêtre bloquée par le navigateur : autorisez les fenêtres pop-up pour ce site.');
+    else statut(`Synchronisation impossible : ${m}`);
+  };
+
+  window.mvSP = {
+    connecte: () => etat.connecte && !!etat.listeAE,
+    enregistrer: async (cle, row) => { if (etat.connecte && etat.listeAE) await envoyerAE(cle, row); },
+  };
+
+  const connecter = async (interactif) => {
+    try {
+      const i = await msalPret();
+      const comptes = i.getAllAccounts();
+      if (comptes.length) etat.compte = comptes[0];
+      else if (interactif) { statut('Connexion à votre compte Microsoft…'); etat.compte = (await i.loginPopup({ scopes: SCOPES })).account; }
+      else return;
+      etat.connecte = true; boutons();
+      await synchroniser();
+    } catch (e) { if (interactif || etat.connecte) echec(e); etat.connecte = !!etat.compte && etat.connecte; boutons(); }
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const c = conf();
+    const champ = (id, k) => { const el = document.getElementById(id); if (el) el.value = c[k]; };
+    champ('sp-host', 'host'); champ('sp-site', 'sitePath'); champ('sp-liste', 'listName');
+    document.getElementById('sp-enregistrer-conf').addEventListener('click', () => {
+      const v = (id) => document.getElementById(id).value.trim();
+      const n = { host: v('sp-host').replace(/^https?:\/\//, '').replace(/\/.*$/, ''), sitePath: '/' + v('sp-site').replace(/^\/+|\/+$/g, ''), listName: v('sp-liste') };
+      localStorage.setItem(CLE_CONF, JSON.stringify(n));
+      statut('Paramètres enregistrés.');
+      if (etat.connecte) synchroniser().catch(echec);
+    });
+    document.getElementById('sp-connecter').addEventListener('click', () => connecter(true));
+    document.getElementById('sp-actualiser').addEventListener('click', () => { statut('Actualisation…'); synchroniser().catch(echec); });
+    document.getElementById('sp-deconnecter').addEventListener('click', async () => {
+      try { const i = await msalPret(); await i.logoutPopup({ account: etat.compte }); } catch {}
+      etat.connecte = false; etat.compte = null; etat.listeAE = null; boutons(); statut('Déconnectée. Les dernières données lues restent affichées sur cet ordinateur.');
+    });
+    boutons();
+    if (!window.opener) connecter(false);
   });
 })();
 </script>

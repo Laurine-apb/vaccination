@@ -40,6 +40,13 @@ textarea.dash-input { resize: vertical; }
 .mv-import { border: 2px dashed var(--mv-teal, #2FA9B0); }
 .mv-import-row { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); align-items: center; margin-top: var(--cds-gap-sm); }
 .mv-file { font-size: var(--cds-font-size-caption); }
+.mv-jf { margin: var(--cds-gap-md) 0; border-color: var(--color-warn); }
+.mv-jf h3 { margin: 0 0 var(--cds-gap-xs); font-size: var(--cds-font-size-body); }
+.mv-jf-ligne { font-size: var(--cds-font-size-caption); }
+.mv-statut-table td.mv-num span { display: block; font-size: 0.72rem; color: var(--color-fg-muted); }
+.mv-statut-table th { white-space: nowrap; }
+.mv-fiche-statut { margin-top: var(--cds-gap-lg); }
+.mv-fiche-statut h4 { margin: 0 0 var(--cds-gap-xs); font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
 .mv-reglages { margin-top: var(--cds-gap-md); }
 .mv-reglages summary { cursor: pointer; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-bottom: var(--cds-gap-sm); }
 .mv-statut { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
@@ -185,10 +192,14 @@ textarea.dash-input { resize: vertical; }
       <div class="mv-ae-head">
         <label>Adresse SharePoint<input class="dash-input" id="sp-host" type="text" autocomplete="off"></label>
         <label>Chemin du site<input class="dash-input" id="sp-site" type="text" autocomplete="off"></label>
-        <label>Nom de la liste<input class="dash-input" id="sp-liste" type="text" autocomplete="off"></label>
+        <label>Nom de la liste de suivi<input class="dash-input" id="sp-liste" type="text" autocomplete="off"></label>
+        <label>Liste des réponses Jotform<input class="dash-input" id="sp-jotform" type="text" autocomplete="off"></label>
+        <label>Liste du statut vaccinal (Jotform)<input class="dash-input" id="sp-statut" type="text" autocomplete="off"></label>
       </div>
       <div class="mv-import-row">
         <button type="button" class="mv-btn" id="sp-enregistrer-conf">Enregistrer les paramètres</button>
+        <button type="button" class="mv-btn" id="sp-creer-jf">Créer la liste des réponses Jotform</button>
+        <button type="button" class="mv-btn" id="sp-creer-statut">Créer la liste du statut vaccinal</button>
       </div>
       <p class="mv-note">Sans connexion Microsoft, vous pouvez toujours importer un export Excel de la liste : il est lu dans votre navigateur et gardé sur cet ordinateur.</p>
       <div class="mv-import-row">
@@ -208,6 +219,7 @@ textarea.dash-input { resize: vertical; }
     <button type="button" data-goto="carte">Carte</button>
     <button type="button" data-goto="engagement">MSP par MSP</button>
     <button type="button" data-goto="relances">Relances</button>
+    <button type="button" data-goto="statut">Statut vaccinal</button>
     <button type="button" data-goto="autoevaluation">Auto-évaluation</button>
     <button type="button" data-goto="historique">Historique</button>
   </nav>
@@ -350,6 +362,10 @@ textarea.dash-input { resize: vertical; }
         <div><dt>Dossier Plexus</dt><dd><a data-draw="fv-lien" data-field="plexus" target="_blank" rel="noopener">—</a></dd></div>
         <div class="mv-wide"><dt>Pistes d’amélioration</dt><dd data-draw="fv" data-field="pistes">—</dd></div>
       </dl>
+      <div class="mv-fiche-statut">
+        <h4>Statut vaccinal transmis (prescriptions)</h4>
+        <div class="mv-scroll" data-draw="fiche-statut"></div>
+      </div>
     </div>
   </section>
 
@@ -368,6 +384,35 @@ textarea.dash-input { resize: vertical; }
           <th data-field="telephone">Téléphone</th>
         </tr></thead>
         <tbody data-draw="relances"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="statut">
+    <h2>Statut vaccinal transmis par les MSP</h2>
+    <p class="mv-note">Données saisies par les MSP dans le questionnaire Jotform « Saisie du statut vaccinal » (T0, T1…) : nombre de prescriptions issues des requêtes dans le logiciel métier. Le taux est calculé pour 1 000 patients de la tranche visée par l’indicateur (patientèle totale pour les indicateurs « tout public »). Les filtres de la page s’appliquent.</p>
+    <div class="mv-filters">
+      <label>Période de recueil
+        <select class="dash-select" data-draw="f-periode" aria-label="Période de recueil"></select>
+      </label>
+    </div>
+    <div class="mv-cards">
+      <div class="mv-card"><span class="mv-card-label">MSP ayant transmis</span><span class="mv-big" data-draw="st-kpi" data-field="msp">—</span><span class="mv-card-foot">au moins un recueil</span></div>
+      <div class="mv-card"><span class="mv-card-label">T0 transmis</span><span class="mv-big" data-draw="st-kpi" data-field="t0">—</span><span class="mv-card-foot">MSP</span></div>
+      <div class="mv-card"><span class="mv-card-label">Recueils affichés</span><span class="mv-big" data-draw="st-kpi" data-field="lignes">—</span><span class="mv-card-foot" data-draw="st-kpi" data-field="libelle">—</span></div>
+      <div class="mv-card"><span class="mv-card-label">Prescriptions recensées</span><span class="mv-big" data-draw="st-kpi" data-field="total">—</span><span class="mv-card-foot">tous indicateurs</span></div>
+    </div>
+    <div class="mv-panel" style="margin-top: var(--cds-gap-md)">
+      <h2>Prescriptions par indicateur</h2>
+      <p class="mv-note">Somme des MSP affichées ; entre parenthèses, le taux pour 1 000 patients de la tranche visée.</p>
+      <div class="mv-bars" data-draw="st-bars"></div>
+    </div>
+    <div class="mv-panel mv-jf" id="statut-attente" hidden></div>
+    <p class="mv-note" id="statut-vide">Aucun statut vaccinal reçu pour l’instant. Les données arrivent après connexion Microsoft, une fois le flux Power Automate en place.</p>
+    <div class="mv-scroll">
+      <table class="mv-table mv-statut-table">
+        <thead data-draw="st-entete"></thead>
+        <tbody data-draw="st-tableau"></tbody>
       </table>
     </div>
   </section>
@@ -447,13 +492,14 @@ textarea.dash-input { resize: vertical; }
   <section id="historique">
     <h2>Auto-évaluations enregistrées</h2>
     <p class="mv-note">La plus récente en premier. L’évolution compare le score à l’auto-évaluation précédente de la même MSP. Cliquez sur une ligne pour afficher le bilan.</p>
-    <p class="mv-note">Une fois connectée avec Microsoft, les auto-évaluations sont enregistrées dans SharePoint et partagées avec l’équipe. Hors connexion, elles restent sur cet ordinateur ; l’export et l’import servent de sauvegarde.</p>
+    <p class="mv-note">Une fois connectée avec Microsoft, les auto-évaluations remplies par les MSP sur Jotform arrivent ici automatiquement, et celles saisies sur ce tableau de bord sont enregistrées dans SharePoint et partagées avec l’équipe. Hors connexion, elles restent sur cet ordinateur ; l’export et l’import servent de sauvegarde.</p>
     <div class="mv-import-row">
       <button type="button" class="mv-btn" id="ae-exporter">Exporter les auto-évaluations</button>
       <label class="mv-btn" for="ae-importer">Importer des auto-évaluations</label>
       <input type="file" id="ae-importer" accept=".json" hidden>
       <span class="mv-statut" id="ae-statut"></span>
     </div>
+    <div class="mv-panel mv-jf" id="jf-attente" hidden></div>
     <p class="mv-note" id="ae-histo-vide">Aucune auto-évaluation enregistrée pour l’instant.</p>
     <div class="mv-scroll">
       <table class="mv-table" data-source="autoevals_tableau" data-row-key="cle">
@@ -512,10 +558,20 @@ window.MSPV_CONTOURS = {"type":"FeatureCollection","features":[{"type":"Feature"
     msp: suivi ? { status: 'ok', data: suivi.rows } : { status: 'empty', data: null },
     localisation: { status: 'ok', data: window.MSPV_LOCALISATION },
     contours: { status: 'ok', data: window.MSPV_CONTOURS },
-    autoevals: { status: 'ok', data: Object.entries(lire(CLE_AE, {})).map(([id, r]) => ({ id, ...r })) },
+    autoevals: { status: 'ok', data: [] },
+    statut: { status: 'ok', data: lire('mspv-statut-v1', []) },
+  };
+  let jotform = {};
+  // Saisies du tableau de bord + réponses Jotform rattachées : pour une même MSP et une même année, la plus récente l’emporte
+  const fusionner = () => {
+    const manuel = lire(CLE_AE, {});
+    const tout = { ...jotform };
+    Object.entries(manuel).forEach(([k, r]) => { if (!tout[k] || String(r.date_remplissage || '') >= String(tout[k].date_remplissage || '')) tout[k] = r; });
+    datasets.autoevals = { status: 'ok', data: Object.entries(tout).map(([id, r]) => ({ id, ...r })) };
+    rafraichir();
   };
   const calcs = {}; const drawings = {}; const onData = [];
-  let memo = {}; let params = { departement: '', cpam: '', niveau: '' };
+  let memo = {}; let params = { departement: '', cpam: '', niveau: '', periode: '' };
   let planifie = false;
 
   const data = (name) => {
@@ -549,7 +605,7 @@ window.MSPV_CONTOURS = {"type":"FeatureCollection","features":[{"type":"Feature"
     onData: (fn) => { onData.push(fn); rafraichir(); },
     params: () => ({ ...params }),
     setParams: (p) => { params = { ...params, ...p }; rafraichir(); },
-    resetParams: () => { params = { departement: '', cpam: '', niveau: '' }; rafraichir(); },
+    resetParams: () => { params = { departement: '', cpam: '', niveau: '', periode: '' }; rafraichir(); },
   };
   window.mvSite = {
     chargerSuivi: (rows, nomFichier) => {
@@ -561,7 +617,9 @@ window.MSPV_CONTOURS = {"type":"FeatureCollection","features":[{"type":"Feature"
     infoSuivi: () => lire(CLE_SUIVI, null),
     oublierSuivi: () => { try { localStorage.removeItem(CLE_SUIVI); } catch {} datasets.msp = { status: 'empty', data: null }; rafraichir(); },
     autoevals: () => lire(CLE_AE, {}),
-    remplacerAutoevals: (obj) => { ecrire(CLE_AE, obj); datasets.autoevals = { status: 'ok', data: Object.entries(obj).map(([id, r]) => ({ id, ...r })) }; rafraichir(); },
+    remplacerAutoevals: (obj) => { ecrire(CLE_AE, obj); fusionner(); },
+    definirJotform: (obj) => { jotform = obj || {}; fusionner(); },
+    definirStatut: (rows) => { ecrire('mspv-statut-v1', rows || []); datasets.statut = { status: 'ok', data: rows || [] }; rafraichir(); },
   };
   window.claude = {
     use: async () => ({
@@ -576,6 +634,7 @@ window.MSPV_CONTOURS = {"type":"FeatureCollection","features":[{"type":"Feature"
       }),
     }),
   };
+  fusionner();
   window.addEventListener('resize', () => dessiner('carte'));
 })();
 </script>
@@ -664,6 +723,62 @@ dash.calc('autoevals_tableau', {
     });
     return rows.sort((a, b) => b.annee - a.annee || String(b.date_remplissage).localeCompare(String(a.date_remplissage)) || String(a.msp).localeCompare(String(b.msp)));
   },
+});
+
+window.MV_IND = [
+  ['dtpc', 'DTPc', 'DTPc', 'tout public', 'tot'],
+  ['menacwy', 'Méningo ACWY', 'MeningoACWY', 'tout public', 'tot'],
+  ['menb', 'Méningo B', 'MeningoB', 'tout public', 'tot'],
+  ['ror', 'ROR', 'ROR', 'tout public', 'tot'],
+  ['hepb', 'Hépatite B', 'HepatiteB', 'tout public', 'tot'],
+  ['pneumo', 'Pneumocoque', 'Pneumo', 'tout public', 'tot'],
+  ['pneumo65', 'Pneumocoque 65+', 'Pneumo65', 'plus de 65 ans', 'p65'],
+  ['zona65', 'Zona 65+', 'Zona65', 'plus de 65 ans', 'p65'],
+  ['vrs65', 'VRS 65+', 'VRS65', 'plus de 65 ans', 'p65'],
+  ['hpv', 'HPV 11-26 ans', 'HPV', '11 à 26 ans', 'p1126'],
+];
+
+dash.calc('statut_vue', {
+  title: 'Statut vaccinal affiché',
+  description: 'Recueils Jotform des MSP retenues par les filtres : la période choisie, ou le dernier recueil de chaque MSP.',
+  inputs: ['statut', 'selection'],
+  fn: (statut, selection) => {
+    const p = dash.params();
+    const sel = new Map(selection.map((r) => [r.finess, r]));
+    const rows = statut.filter((r) => sel.has(r.finess)).map((r) => ({ ...r, msp: sel.get(r.finess).msp, departement: sel.get(r.finess).departement }));
+    let vue;
+    if (p.periode) vue = rows.filter((r) => r.periode === p.periode);
+    else {
+      const m = new Map();
+      rows.forEach((r) => { const a = m.get(r.finess); if (!a || r.periode_n > a.periode_n || (r.periode_n === a.periode_n && String(r.date) > String(a.date))) m.set(r.finess, r); });
+      vue = [...m.values()];
+    }
+    return vue.sort((a, b) => String(a.msp).localeCompare(String(b.msp)));
+  },
+});
+
+dash.calc('statut_kpis', {
+  title: 'Chiffres du statut vaccinal',
+  inputs: ['statut', 'selection', 'statut_vue'],
+  fn: (statut, selection, vue) => {
+    const ids = new Set(selection.map((r) => r.finess));
+    const st = statut.filter((r) => ids.has(r.finess));
+    const total = vue.reduce((s, r) => s + window.MV_IND.reduce((t, [k]) => t + (Number(r[k]) || 0), 0), 0);
+    const p = dash.params().periode;
+    return [{ msp: new Set(st.map((r) => r.finess)).size, t0: new Set(st.filter((r) => r.periode === 'T0').map((r) => r.finess)).size,
+      lignes: vue.length, total, libelle: p ? `période ${p}` : 'dernier recueil de chaque MSP' }];
+  },
+});
+
+dash.calc('statut_indic', {
+  title: 'Prescriptions par indicateur',
+  description: 'Somme des prescriptions des recueils affichés et taux pour 1 000 patients de la tranche visée (sur les recueils où l’indicateur et la patientèle sont renseignés).',
+  inputs: ['statut_vue'],
+  fn: (vue) => window.MV_IND.map(([k, lib, , , den]) => {
+    let n = 0; let num = 0; let deno = 0;
+    vue.forEach((r) => { if (r[k] === null || r[k] === undefined) return; n += Number(r[k]); if (r[den]) { num += Number(r[k]); deno += Number(r[den]); } });
+    return { indicateur: lib, prescriptions: n, taux: deno ? Math.round((1000 * num) / deno) : null };
+  }),
 });
 
 dash.calc('selection', {
@@ -942,7 +1057,7 @@ window.mvOuvrirFiche = (finess) => {
   window.mvState.fiche = finess;
   document.querySelectorAll('#fiche-vide').forEach((p) => { p.hidden = !!finess; });
   document.querySelectorAll('#fiche-contenu').forEach((c) => { c.hidden = !finess; });
-  dash.draw('fv'); dash.draw('fv-lien'); dash.draw('engagement');
+  dash.draw('fv'); dash.draw('fv-lien'); dash.draw('engagement'); dash.draw('fiche-statut');
   const f = document.getElementById('fiche');
   if (f && finess) f.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
@@ -1194,6 +1309,81 @@ dash.draw('bilan-detail', (el) => {
 })();
 </script>
 <script>
+// Statut vaccinal
+dash.draw('f-periode', (sel) => {
+  const d = dash.data('statut');
+  const per = d.status === 'ok' ? [...new Set(d.data.map((r) => r.periode))].sort((a, b) => Number(a.slice(1)) - Number(b.slice(1))) : [];
+  sel.replaceChildren(new Option('Dernier recueil de chaque MSP', ''), ...per.map((v) => new Option(v, v)));
+  sel.value = per.includes(dash.params().periode) ? dash.params().periode : '';
+  sel.onchange = () => dash.setParams({ periode: sel.value });
+});
+dash.draw('st-kpi', (el) => {
+  const d = dash.data('statut_kpis');
+  el.textContent = d.status === 'ok' && d.data[0] ? String(d.data[0][el.dataset.field]) : '—';
+});
+window.mvTaux = (r, k, den) => (r[k] !== null && r[k] !== undefined && r[den] ? Math.round((1000 * r[k]) / r[den]) : null);
+dash.draw('st-bars', (el) => {
+  const d = dash.data('statut_indic');
+  if (d.status !== 'ok') { el.textContent = '—'; return; }
+  const max = Math.max(1, ...d.data.map((r) => r.prescriptions));
+  el.replaceChildren(...d.data.map((r) => {
+    const row = document.createElement('div'); row.className = 'mv-bar';
+    const lab = document.createElement('span'); lab.className = 'mv-bar-label'; lab.textContent = r.indicateur;
+    const track = document.createElement('div'); track.className = 'mv-track';
+    const fill = document.createElement('div'); fill.className = 'mv-fill'; fill.style.width = `${(100 * r.prescriptions) / max}%`; fill.style.backgroundColor = 'var(--mv-teal)';
+    track.append(fill);
+    const val = document.createElement('span'); val.className = 'mv-val';
+    val.textContent = `${r.prescriptions.toLocaleString('fr-FR')}${r.taux !== null ? ` (${r.taux} ‰)` : ''}`;
+    row.append(lab, track, val); return row;
+  }));
+});
+dash.draw('st-entete', (thead) => {
+  const tr = document.createElement('tr');
+  ['MSP', 'Période', 'Requêtes du', ...window.MV_IND.map((i) => i[1]), 'Patientèle totale'].forEach((t) => { const th = document.createElement('th'); th.textContent = t; tr.append(th); });
+  thead.replaceChildren(tr);
+});
+dash.draw('st-tableau', (tbody) => {
+  const d = dash.data('statut_vue');
+  const rows = d.status === 'ok' ? d.data : [];
+  document.querySelectorAll('#statut-vide').forEach((p) => { const s = dash.data('statut'); p.hidden = s.status === 'ok' && s.data.length > 0; });
+  tbody.replaceChildren(...rows.map((r) => {
+    const tr = document.createElement('tr'); tr.tabIndex = 0;
+    const td = (t, cls) => { const c = document.createElement('td'); c.textContent = t; if (cls) c.className = cls; return c; };
+    tr.append(td(r.msp), td(r.periode), td(window.mvDate(r.date)));
+    window.MV_IND.forEach(([k, , , , den]) => {
+      const c = td(r[k] === null || r[k] === undefined ? '—' : String(r[k]), 'mv-num');
+      const t = window.mvTaux(r, k, den);
+      if (t !== null) { const s = document.createElement('span'); s.textContent = `${t} ‰`; c.append(s); }
+      tr.append(c);
+    });
+    tr.append(td(r.tot ? r.tot.toLocaleString('fr-FR') : '—', 'mv-num'));
+    tr.onclick = () => window.mvOuvrirFiche(r.finess);
+    tr.onkeydown = (e) => { if (e.key === 'Enter') window.mvOuvrirFiche(r.finess); };
+    return tr;
+  }));
+});
+dash.draw('fiche-statut', (el) => {
+  const d = dash.data('statut');
+  const rows = d.status === 'ok' && window.mvState.fiche ? d.data.filter((r) => r.finess === window.mvState.fiche).sort((a, b) => a.periode_n - b.periode_n || String(a.date).localeCompare(String(b.date))) : [];
+  if (!rows.length) { el.textContent = 'Aucun recueil transmis via Jotform pour cette MSP.'; return; }
+  const t = document.createElement('table'); t.className = 'mv-table mv-statut-table';
+  const th = document.createElement('tr');
+  ['Indicateur', ...rows.map((r) => `${r.periode} (${window.mvDate(r.date)})`)].forEach((x) => { const c = document.createElement('th'); c.textContent = x; th.append(c); });
+  const thead = document.createElement('thead'); thead.append(th);
+  const tb = document.createElement('tbody');
+  const ligne = (lib, f) => { const tr = document.createElement('tr'); const a = document.createElement('td'); a.textContent = lib; tr.append(a); rows.forEach((r) => { const c = document.createElement('td'); c.className = 'mv-num'; f(r, c); tr.append(c); }); tb.append(tr); };
+  window.MV_IND.forEach(([k, lib, , cible, den]) => ligne(`${lib} (${cible})`, (r, c) => {
+    c.textContent = r[k] === null || r[k] === undefined ? '—' : String(r[k]);
+    const x = window.mvTaux(r, k, den); if (x !== null) { const s = document.createElement('span'); s.textContent = `${x} ‰`; c.append(s); }
+  }));
+  [['p018', 'Patientèle 0-18 ans'], ['p1126', 'Patientèle 11-26 ans'], ['p65', 'Patientèle plus de 65 ans'], ['tot', 'Patientèle totale']]
+    .forEach(([k, lib]) => ligne(lib, (r, c) => { c.textContent = r[k] ? r[k].toLocaleString('fr-FR') : '—'; }));
+  ligne('Transmis par', (r, c) => { c.textContent = r.transmetteur || '—'; c.className = ''; });
+  ligne('Commentaire', (r, c) => { c.textContent = r.commentaire || '—'; c.className = ''; });
+  t.append(thead, tb); el.replaceChildren(t);
+});
+</script>
+<script>
 // Connexion directe à la liste SharePoint (Microsoft Graph), avec l'application Azure AD des outils FEMAS
 (function () {
   const MSAL_CONFIG = {
@@ -1207,7 +1397,7 @@ dash.draw('bilan-detail', (el) => {
   const SCOPES = ['https://graph.microsoft.com/Sites.ReadWrite.All', 'https://graph.microsoft.com/User.Read'];
   const G = 'https://graph.microsoft.com/v1.0';
   const CLE_CONF = 'mspv-sharepoint-config-v1';
-  const DEFAUT = { host: 'femashdf-my.sharepoint.com', sitePath: '/personal/eveanne_dacquet_femas-hdf_fr', listName: 'Essai suivi MSPV' };
+  const DEFAUT = { host: 'femashdf-my.sharepoint.com', sitePath: '/personal/eveanne_dacquet_femas-hdf_fr', listName: 'Essai suivi MSPV', jotformList: 'Auto-évaluation MSPV (Jotform)', statutList: 'Statut vaccinal MSPV (Jotform)' };
   const conf = () => { try { return { ...DEFAUT, ...JSON.parse(localStorage.getItem(CLE_CONF) || '{}') }; } catch { return { ...DEFAUT }; } };
   const etat = { compte: null, siteId: null, listeAE: null, index: {}, connecte: false };
   let inst = null;
@@ -1300,13 +1490,215 @@ dash.draw('bilan-detail', (el) => {
     else { const it = await graph(`/sites/${etat.siteId}/lists/${etat.listeAE}/items`, { method: 'POST', body: JSON.stringify({ fields: champs }) }); etat.index[cle] = it.id; }
   };
 
+
+  // ---------- Réponses Jotform (déposées dans une liste SharePoint par Power Automate) ----------
+  const sansAccent = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’‘]/g, "'").toLowerCase();
+  const cleLib = (t) => sansAccent(t).replace(/[^a-z0-9]+/g, ' ').trim();
+  const VIDES = new Set(['msp', 'maison', 'sante', 'pluriprofessionnelle', 'pluri', 'professionnelle', 'de', 'du', 'des', 'la', 'le', 'les', 'l', 'd', 'et', 'pole', 'centre', 'en', 'sur', 'a', 'au', 'aux', 'saint', 'st']);
+  const jetons = (t) => new Set(cleLib(t).split(' ').filter((w) => w && !VIDES.has(w)));
+  const score = (nom, commune, m) => {
+    const A = jetons(nom); const B = jetons(`${m.msp} ${m.ville || ''}`);
+    if (!A.size || !B.size) return 0;
+    let n = 0; A.forEach((w) => { if (B.has(w)) n += 1; });
+    let sc = n / (A.size + B.size - n);
+    const C = jetons(commune); if (C.size && [...C].every((w) => B.has(w))) sc += 0.3;
+    return sc;
+  };
+  const LIBRES = [['ActionsReussies', 'actions_reussies', 'Actions qui ont bien fonctionné'], ['Defis', 'defis', 'Défis rencontrés'], ['PistesAmelioration', 'pistes_amelioration', 'Pistes d’amélioration'],
+    ['ProjetsAnneeSuivante', 'projets_annee_suivante', 'Projets pour l’année suivante'], ['NouvellesThematiques', 'nouvelles_thematiques', 'Nouvelles thématiques'],
+    ['Partenariats', 'partenariats', 'Renforcement des partenariats'], ['Suggestions', 'suggestions', 'Autres suggestions']];
+  const colonnesJF = () => {
+    const cols = [{ name: 'FINESS', text: {} }, { name: 'Commune', text: {} }, { name: 'Identite', displayName: 'Personne ayant rempli', text: {} },
+      { name: 'DateRemplissage', displayName: 'Date de remplissage', text: {} }, { name: 'Annee', displayName: 'Année', number: { decimalPlaces: 'none' } }];
+    window.mvGrille.forEach((ax) => ax.criteres.forEach((c) => cols.push({ name: c.cle, displayName: `${c.cle.toUpperCase()} ${c.critere}`.slice(0, 60), text: {} })));
+    cols.push({ name: 'ActionsRealisees', displayName: 'Actions réalisées', text: { allowMultipleLines: true } });
+    LIBRES.forEach(([n, , d]) => cols.push({ name: n, displayName: d, text: { allowMultipleLines: true } }));
+    return cols;
+  };
+  const dateJF = (v, defaut) => {
+    const s = String(v || '').trim();
+    let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+    m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})/); if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+    return String(defaut || '').slice(0, 10);
+  };
+  const construireJF = (item) => {
+    const f = item.fields || {};
+    const date = dateJF(f.DateRemplissage, item.createdDateTime);
+    const row = { source: 'Jotform', jotform_id: String(item.id), msp_saisie: (f.Title || '').trim(), commune_saisie: (f.Commune || '').trim(),
+      annee: Number(f.Annee) || Number(date.slice(0, 4)), date_remplissage: date, rempli_par: (f.Identite || '').trim(),
+      actions_realisees: (f.ActionsRealisees || '').trim() };
+    const inconnues = [];
+    window.mvGrille.forEach((ax) => ax.criteres.forEach((c) => {
+      const brut = String(f[c.cle] || '').trim();
+      const o = c.options.find((x) => cleLib(x[0]) === cleLib(brut));
+      row[`r_${c.cle}`] = o ? o[0] : (brut ? `${brut} (réponse non reconnue)` : '—');
+      row[`p_${c.cle}`] = o ? o[1] : 0;
+      if (!o) inconnues.push(c.critere);
+    }));
+    LIBRES.forEach(([n, k]) => { row[k] = (f[n] || '').trim(); });
+    return { row, inconnues, finess: String(f.FINESS || '').trim() };
+  };
+  const etatJF = { attente: [], listeId: null };
+  const chargerJF = async () => {
+    const l = await trouverListe(conf().jotformList);
+    if (!l) { etatJF.listeId = null; etatJF.attente = []; window.mvSite.definirJotform({}); afficherAttente(); return null; }
+    etatJF.listeId = l.id;
+    const items = await tous(`/sites/${etat.siteId}/lists/${l.id}/items?$expand=fields&$top=999`);
+    const msp = (window.dash.data('msp').data || []);
+    const dejaRattache = new Set(Object.values(window.mvSite.autoevals()).map((r) => r.jotform_id).filter(Boolean));
+    const ok = {}; const attente = []; let nonReconnues = 0;
+    items.forEach((it) => {
+      const { row, inconnues, finess } = construireJF(it);
+      if (inconnues.length) nonReconnues += 1;
+      if (dejaRattache.has(row.jotform_id)) return;
+      let m = finess ? msp.find((x) => String(x.finess) === finess) : null;
+      let sugg = null;
+      if (!m) {
+        const c = msp.map((x) => ({ x, sc: score(row.msp_saisie, row.commune_saisie, x) })).sort((a, b) => b.sc - a.sc);
+        if (c[0] && c[0].sc >= 0.6 && (!c[1] || c[0].sc - c[1].sc >= 0.15)) m = c[0].x;
+        else sugg = c[0] && c[0].sc >= 0.25 ? c[0].x.finess : null;
+      }
+      if (m) {
+        const cle = `${m.finess}-${row.annee}`;
+        if (!ok[cle] || row.date_remplissage >= ok[cle].date_remplissage) ok[cle] = { ...row, finess: m.finess, msp: m.msp };
+      } else attente.push({ row, sugg });
+    });
+    etatJF.attente = attente;
+    window.mvSite.definirJotform(ok);
+    afficherAttente();
+    return { n: items.length, auto: Object.keys(ok).length, attente: attente.length, nonReconnues };
+  };
+  const afficherAttente = () => {
+    const z = document.getElementById('jf-attente'); if (!z) return;
+    z.replaceChildren();
+    if (!etatJF.attente.length) { z.hidden = true; return; }
+    z.hidden = false;
+    const h = document.createElement('h3'); h.textContent = `Réponses Jotform à rattacher (${etatJF.attente.length})`;
+    const p = document.createElement('p'); p.className = 'mv-note'; p.textContent = 'Le nom saisi dans Jotform ne correspond à aucune MSP du suivi avec certitude. Choisissez la bonne MSP puis cliquez sur « Rattacher ».';
+    z.append(h, p);
+    const msp = [...(window.dash.data('msp').data || [])].sort((a, b) => a.msp.localeCompare(b.msp));
+    etatJF.attente.forEach((a) => {
+      const ligne = document.createElement('div'); ligne.className = 'mv-import-row mv-jf-ligne';
+      const t = document.createElement('span'); t.textContent = `« ${a.row.msp_saisie || 'nom vide'} »${a.row.commune_saisie ? ' · ' + a.row.commune_saisie : ''} · ${a.row.annee} · rempli le ${window.mvDate(a.row.date_remplissage)}`;
+      const sel = document.createElement('select'); sel.className = 'dash-select';
+      sel.append(new Option('Choisir la MSP…', ''), ...msp.map((m) => new Option(m.msp, m.finess)));
+      if (a.sugg) sel.value = a.sugg;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'mv-btn'; b.textContent = 'Rattacher';
+      b.onclick = async () => {
+        const m = msp.find((x) => x.finess === sel.value); if (!m) return;
+        b.disabled = true;
+        const row = { ...a.row, finess: m.finess, msp: m.msp };
+        try { const db = await window.claude.use('db'); await db.doc(`data/mspv/autoevaluations/${m.finess}-${row.annee}`).set(row); } catch (e) { console.warn(e); }
+        etatJF.attente = etatJF.attente.filter((x) => x !== a); afficherAttente();
+      };
+      ligne.append(t, sel, b); z.append(ligne);
+    });
+  };
+  const creerListeJF = async () => {
+    if (!etat.connecte) { statut('Connectez-vous d’abord avec Microsoft.'); return; }
+    const nom = conf().jotformList;
+    if (await trouverListe(nom)) { statut(`La liste « ${nom} » existe déjà.`); return; }
+    statut('Création de la liste des réponses Jotform…');
+    await graph(`/sites/${etat.siteId}/lists`, { method: 'POST', body: JSON.stringify({ displayName: nom, list: { template: 'genericList' }, columns: colonnesJF() }) });
+    statut(`Liste « ${nom} » créée. Il reste à créer le flux Power Automate (voir le guide).`);
+  };
+
+
+  // ---------- Statut vaccinal (questionnaire Jotform « Saisie du statut vaccinal ») ----------
+  const etatST = { attente: [], listeId: null };
+  const nombre = (v) => { if (v === null || v === undefined || String(v).trim() === '') return null; const n = Number(String(v).replace(/\s/g, '').replace(',', '.')); return Number.isFinite(n) ? n : null; };
+  const colonnesStatut = () => [
+    { name: 'FINESS', text: {} }, { name: 'Periode', displayName: 'Période de recueil', text: {} },
+    { name: 'DateRequetes', displayName: 'Date des requêtes', text: {} }, { name: 'Transmetteur', displayName: 'Nom et fonction', text: {} },
+    ...window.MV_IND.map(([, lib, col, cible]) => ({ name: col, displayName: `${lib} (${cible})`, number: { decimalPlaces: 'none' } })),
+    { name: 'Pat018', displayName: 'Patientèle 0-18 ans', number: { decimalPlaces: 'none' } }, { name: 'Pat1126', displayName: 'Patientèle 11-26 ans', number: { decimalPlaces: 'none' } },
+    { name: 'Pat65', displayName: 'Patientèle plus de 65 ans', number: { decimalPlaces: 'none' } }, { name: 'PatTotale', displayName: 'Patientèle totale', number: { decimalPlaces: 'none' } },
+    { name: 'Commentaire', text: { allowMultipleLines: true } },
+  ];
+  const construireStatut = (it) => {
+    const f = it.fields || {};
+    const periode = String(f.Periode || '').trim().toUpperCase().replace(/\s/g, '');
+    const row = { jotform_id: String(it.id), msp_saisie: (f.Title || '').trim(), periode: /^T\d+$/.test(periode) ? periode : (periode || '?'),
+      date: dateJF(f.DateRequetes, it.createdDateTime), cree: String(it.createdDateTime || ''), transmetteur: (f.Transmetteur || '').trim(), commentaire: (f.Commentaire || '').trim(),
+      p018: nombre(f.Pat018), p1126: nombre(f.Pat1126), p65: nombre(f.Pat65), tot: nombre(f.PatTotale) };
+    row.periode_n = /^T\d+$/.test(row.periode) ? Number(row.periode.slice(1)) : -1;
+    window.MV_IND.forEach(([k, , col]) => { row[k] = nombre(f[col]); });
+    return { row, finess: String(f.FINESS || '').trim() };
+  };
+  const chargerStatut = async () => {
+    const l = await trouverListe(conf().statutList);
+    if (!l) { etatST.listeId = null; etatST.attente = []; afficherAttenteStatut(); return null; }
+    etatST.listeId = l.id;
+    const items = await tous(`/sites/${etat.siteId}/lists/${l.id}/items?$expand=fields&$top=999`);
+    const msp = (window.dash.data('msp').data || []);
+    const ok = new Map(); const attente = [];
+    items.forEach((it) => {
+      const { row, finess } = construireStatut(it);
+      let m = finess ? msp.find((x) => String(x.finess) === finess) : null;
+      let sugg = null;
+      if (!m) {
+        const c = msp.map((x) => ({ x, sc: score(row.msp_saisie, '', x) })).sort((a, b) => b.sc - a.sc);
+        if (c[0] && c[0].sc >= 0.6 && (!c[1] || c[0].sc - c[1].sc >= 0.15)) m = c[0].x;
+        else sugg = c[0] && c[0].sc >= 0.25 ? c[0].x.finess : null;
+      }
+      if (!m) { attente.push({ row, sugg }); return; }
+      // une seule ligne par MSP et par période : la plus récente l’emporte (correction d’un envoi)
+      const cle = `${m.finess}|${row.periode}`; const a = ok.get(cle);
+      if (!a || row.cree > a.cree) ok.set(cle, { ...row, finess: m.finess });
+    });
+    etatST.attente = attente;
+    window.mvSite.definirStatut([...ok.values()]);
+    afficherAttenteStatut();
+    return { n: items.length, attente: attente.length };
+  };
+  const afficherAttenteStatut = () => {
+    const z = document.getElementById('statut-attente'); if (!z) return;
+    z.replaceChildren();
+    if (!etatST.attente.length) { z.hidden = true; return; }
+    z.hidden = false;
+    const h = document.createElement('h3'); h.textContent = `Statuts vaccinaux à rattacher (${etatST.attente.length})`;
+    const p = document.createElement('p'); p.className = 'mv-note'; p.textContent = 'Le nom saisi dans Jotform ne correspond à aucune MSP du suivi avec certitude. Choisissez la bonne MSP : le FINESS est alors inscrit dans la liste SharePoint et la réponse sera reconnue automatiquement ensuite.';
+    z.append(h, p);
+    const msp = [...(window.dash.data('msp').data || [])].sort((a, b) => a.msp.localeCompare(b.msp));
+    etatST.attente.forEach((a) => {
+      const ligne = document.createElement('div'); ligne.className = 'mv-import-row mv-jf-ligne';
+      const t = document.createElement('span'); t.textContent = `« ${a.row.msp_saisie || 'nom vide'} » · ${a.row.periode} · requêtes du ${window.mvDate(a.row.date)}`;
+      const sel = document.createElement('select'); sel.className = 'dash-select';
+      sel.append(new Option('Choisir la MSP…', ''), ...msp.map((m) => new Option(m.msp, m.finess)));
+      if (a.sugg) sel.value = a.sugg;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'mv-btn'; b.textContent = 'Rattacher';
+      b.onclick = async () => {
+        if (!sel.value) return; b.disabled = true;
+        try {
+          await graph(`/sites/${etat.siteId}/lists/${etatST.listeId}/items/${a.row.jotform_id}/fields`, { method: 'PATCH', body: JSON.stringify({ FINESS: sel.value }) });
+          await chargerStatut();
+        } catch (e) { b.disabled = false; echec(e); }
+      };
+      ligne.append(t, sel, b); z.append(ligne);
+    });
+  };
+  const creerListeStatut = async () => {
+    if (!etat.connecte) { statut('Connectez-vous d’abord avec Microsoft.'); return; }
+    const nom = conf().statutList;
+    if (await trouverListe(nom)) { statut(`La liste « ${nom} » existe déjà.`); return; }
+    statut('Création de la liste du statut vaccinal…');
+    await graph(`/sites/${etat.siteId}/lists`, { method: 'POST', body: JSON.stringify({ displayName: nom, list: { template: 'genericList' }, columns: colonnesStatut() }) });
+    statut(`Liste « ${nom} » créée. Il reste à créer le flux Power Automate (voir le guide).`);
+  };
+
   const synchroniser = async () => {
     const n = await chargerSuivi();
     let ae = '';
     try { await preparerListeAE(); const k = await chargerAE(); ae = ` · ${k} auto-évaluation(s) partagée(s)`; }
     catch (e) { etat.listeAE = null; ae = ' · auto-évaluations gardées sur cet ordinateur (liste partagée inaccessible)'; console.warn(e); }
+    let jfTxt = '';
+    try { const r = await chargerJF(); if (r) jfTxt = ` · ${r.n} réponse(s) Jotform${r.attente ? `, dont ${r.attente} à rattacher` : ''}${r.nonReconnues ? ` (${r.nonReconnues} avec une réponse non reconnue)` : ''}`; }
+    catch (e) { console.warn(e); jfTxt = ' · réponses Jotform illisibles'; }
+    let stTxt = '';
+    try { const r = await chargerStatut(); if (r) stTxt = ` · ${r.n} statut(s) vaccinal(aux)${r.attente ? `, dont ${r.attente} à rattacher` : ''}`; }
+    catch (e) { console.warn(e); stTxt = ' · statut vaccinal illisible'; }
     const h = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-    statut(`Connectée en tant que ${etat.compte.username} · ${n} MSP engagées lues dans « ${conf().listName} » à ${h}${ae}`);
+    statut(`Connectée en tant que ${etat.compte.username} · ${n} MSP engagées lues dans « ${conf().listName} » à ${h}${ae}${jfTxt}${stTxt}`);
   };
   const echec = (e) => {
     const m = String(e && e.message || e);
@@ -1336,14 +1728,16 @@ dash.draw('bilan-detail', (el) => {
   document.addEventListener('DOMContentLoaded', () => {
     const c = conf();
     const champ = (id, k) => { const el = document.getElementById(id); if (el) el.value = c[k]; };
-    champ('sp-host', 'host'); champ('sp-site', 'sitePath'); champ('sp-liste', 'listName');
+    champ('sp-host', 'host'); champ('sp-site', 'sitePath'); champ('sp-liste', 'listName'); champ('sp-jotform', 'jotformList'); champ('sp-statut', 'statutList');
     document.getElementById('sp-enregistrer-conf').addEventListener('click', () => {
       const v = (id) => document.getElementById(id).value.trim();
-      const n = { host: v('sp-host').replace(/^https?:\/\//, '').replace(/\/.*$/, ''), sitePath: '/' + v('sp-site').replace(/^\/+|\/+$/g, ''), listName: v('sp-liste') };
+      const n = { host: v('sp-host').replace(/^https?:\/\//, '').replace(/\/.*$/, ''), sitePath: '/' + v('sp-site').replace(/^\/+|\/+$/g, ''), listName: v('sp-liste'), jotformList: v('sp-jotform') || DEFAUT.jotformList, statutList: v('sp-statut') || DEFAUT.statutList };
       localStorage.setItem(CLE_CONF, JSON.stringify(n));
       statut('Paramètres enregistrés.');
       if (etat.connecte) synchroniser().catch(echec);
     });
+    document.getElementById('sp-creer-jf').addEventListener('click', () => creerListeJF().catch(echec));
+    document.getElementById('sp-creer-statut').addEventListener('click', () => creerListeStatut().catch(echec));
     document.getElementById('sp-connecter').addEventListener('click', () => connecter(true));
     document.getElementById('sp-actualiser').addEventListener('click', () => { statut('Actualisation…'); synchroniser().catch(echec); });
     document.getElementById('sp-deconnecter').addEventListener('click', async () => {

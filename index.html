@@ -50,6 +50,79 @@ textarea.dash-input { resize: vertical; }
 .mv-reglages { margin-top: var(--cds-gap-md); }
 .mv-reglages summary { cursor: pointer; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-bottom: var(--cds-gap-sm); }
 .mv-statut { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+#rapport { display: none; }
+@media print {
+  @page { size: A4; margin: 12mm 12mm 14mm; }
+  body.rp-on { background: #fff !important; padding: 0 !important; color: #1d2327; }
+  body.rp-on > *:not(#rapport) { display: none !important; }
+  body.rp-on #rapport { display: block; }
+}
+.rp { --mv-teal: #2FA9B0; --mv-teal-soft: rgba(59,186,194,.16); --cds-chart-axis: #9aa6ab; --cds-text-secondary: #5b666d; --color-bg: #fff; --cds-chart-muted: #c3ccd0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 10pt; line-height: 1.4; color: #1d2327; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.rp-page { break-after: page; page-break-after: always; display: flex; flex-direction: column; gap: 8px; min-height: 260mm; }
+.rp-page:last-child { break-after: auto; page-break-after: auto; }
+.rp-head { display: flex; align-items: center; gap: 16px; border-bottom: 3px solid #2FA9B0; padding-bottom: 8px; position: relative; }
+.rp-head::after { content: ""; position: absolute; left: 0; bottom: -3px; height: 3px; width: 30%; background: #EEDD4E; }
+.rp-logos { display: flex; align-items: center; gap: 12px; flex: none; }
+.rp-logos img:first-child { height: 62px; } .rp-logos img:last-child { height: 36px; }
+.rp-titres h1 { font-family: Georgia, serif; font-weight: 400; font-size: 19pt; margin: 2px 0; line-height: 1.15; color: #176670; }
+.rp-sur { margin: 0; font-size: 8pt; color: #1E8A92; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; }
+.rp-sous { margin: 0; color: #5b666d; font-size: 9.5pt; }
+.rp-h2 { font-size: 11.5pt; margin: 8px 0 2px; color: #176670; border-left: 4px solid #2FA9B0; padding-left: 7px; break-after: avoid; }
+.rp-h3 { font-size: 10pt; margin: 0 0 4px; color: #176670; }
+.rp-note { color: #5b666d; font-size: 9pt; margin: 2px 0; }
+.rp-synth { display: grid; grid-template-columns: 1.1fr 2fr; gap: 10px; }
+.rp-niveau { border: 3px solid #2FA9B0; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.rp-nv { font-family: Georgia, serif; font-size: 18pt; color: #176670; }
+.rp-tuiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.rp-tuiles6 { grid-template-columns: repeat(3, 1fr); }
+.rp-tuile { border: 1px solid #dde4e6; border-top: 4px solid #2FA9B0; border-radius: 8px; padding: 7px 10px; display: flex; flex-direction: column; gap: 1px; break-inside: avoid; }
+.rp-tl, .rp-tp { font-size: 8pt; color: #5b666d; }
+.rp-tv { font-family: Georgia, serif; font-size: 16pt; color: #1E8A92; line-height: 1.15; }
+.rp-jauge { position: relative; margin: 14px 0 6px; }
+.rp-jbar { display: flex; height: 22px; border-radius: 6px; overflow: hidden; }
+.rp-jseg { display: flex; align-items: center; justify-content: center; font-size: 7.5pt; color: #1d2327; }
+.rp-jseg:nth-child(4) { color: #fff; } .rp-jseg:nth-child(3) { color: #fff; }
+.rp-jmark { position: absolute; top: -12px; bottom: -4px; width: 0; border-left: 2.5px solid #1d2327; }
+.rp-jmark span { position: absolute; top: -4px; left: 4px; font-size: 8pt; font-weight: 700; white-space: nowrap; }
+.rp-barres { display: flex; flex-direction: column; gap: 4px; }
+.rp-barre { display: grid; grid-template-columns: 38% 1fr 96px; gap: 8px; align-items: center; font-size: 9pt; break-inside: avoid; }
+.rp-piste { height: 12px; background: #eef2f3; border-radius: 3px; overflow: hidden; }
+.rp-plein { height: 100%; border-radius: 3px; }
+.rp-bv { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rp-deux { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.rp-trois { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.rp-trois .rp-barre { grid-template-columns: 45% 1fr 28px; font-size: 8.5pt; }
+.rp-encart { border-radius: 8px; padding: 8px 10px; break-inside: avoid; }
+.rp-encart h3 { margin: 0 0 4px; font-size: 10pt; }
+.rp-encart ul { margin: 0; padding-left: 16px; font-size: 9pt; }
+.rp-ok { background: rgba(47,169,176,.10); border: 1px solid rgba(47,169,176,.4); }
+.rp-prog { background: rgba(238,221,78,.18); border: 1px solid rgba(201,170,0,.4); }
+.rp-table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+.rp-table th { text-align: left; background: #176670; color: #fff; padding: 4px 6px; font-weight: 600; }
+.rp-table td { padding: 2px 6px; border-bottom: 1px solid #e3e8ea; vertical-align: top; }
+.rp-table tr { break-inside: avoid; }
+.rp-table tbody tr:nth-child(even) td { background: #f4f8f8; }
+.rp-crit td:last-child, .rp-statut td:not(:first-child), .rp-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rp-crit td:first-child { width: 38%; }
+.rp-annexe { font-size: 7.5pt; } .rp-annexe td { padding: 1.5px 6px; } .rp-crit { font-size: 8pt; }
+.rp-carte svg { width: 100%; height: auto; display: block; }
+.rp-carte .mv-dept { fill: rgba(59,186,194,.16); stroke: #9aa6ab; stroke-width: 1.5; }
+.rp-carte .mv-dept-label { fill: #5b666d; font-size: 22px; text-anchor: middle; }
+.rp-carte circle { stroke: #fff; stroke-width: 2.5; r: 13px; }
+.rp-carte .mv-tip { display: none !important; }
+.rp-legende { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 8pt; color: #5b666d; }
+.rp-legende i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.rp-dl { display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.rp-dl > div { border-left: 3px solid #EEDD4E; padding-left: 8px; break-inside: avoid; }
+.rp-dl dt { font-weight: 600; color: #176670; font-size: 9pt; }
+.rp-dl dd { margin: 0; white-space: pre-line; font-size: 9pt; }
+.rp-pied { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; border-top: 1px solid #dde4e6; padding-top: 6px; font-size: 8pt; color: #5b666d; }
+.rp-sign { display: flex; flex-direction: column; } .rp-sign b { color: #1d2327; }
+.rp-tag { font-family: Georgia, serif; font-style: italic; color: #1d2327; background-image: linear-gradient(transparent 62%, rgba(238,221,78,.6) 62%); }
+.mv-rapports-row { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); align-items: end; }
+.mv-rapports-row label { display: flex; flex-direction: column; gap: 4px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.mv-rapports-row label.mv-check { flex-direction: row; align-items: center; }
 </style>
 </head>
 <body>
@@ -194,7 +267,7 @@ textarea.dash-input { resize: vertical; }
         <label>Chemin du site<input class="dash-input" id="sp-site" type="text" autocomplete="off"></label>
         <label>Nom de la liste de suivi<input class="dash-input" id="sp-liste" type="text" autocomplete="off"></label>
         <label>Liste des réponses Jotform<input class="dash-input" id="sp-jotform" type="text" autocomplete="off"></label>
-        <label>Liste du statut vaccinal (Jotform)<input class="dash-input" id="sp-statut" type="text" autocomplete="off"></label>
+        <label>Liste du statut vaccinal (nom ou adresse SharePoint)<input class="dash-input" id="sp-statut" type="text" autocomplete="off"></label>
       </div>
       <div class="mv-import-row">
         <button type="button" class="mv-btn" id="sp-enregistrer-conf">Enregistrer les paramètres</button>
@@ -212,6 +285,7 @@ textarea.dash-input { resize: vertical; }
   </section>
 
   <nav class="mv-nav" id="sommaire" aria-label="Aller à">
+    <button type="button" data-goto="rapports">Rapports PDF</button>
     <button type="button" data-goto="chiffres">Chiffres clés</button>
     <button type="button" data-goto="niveaux">Niveaux</button>
     <button type="button" data-goto="actions">Campagnes et actions</button>
@@ -223,6 +297,20 @@ textarea.dash-input { resize: vertical; }
     <button type="button" data-goto="autoevaluation">Auto-évaluation</button>
     <button type="button" data-goto="historique">Historique</button>
   </nav>
+
+  <section id="rapports" class="mv-panel">
+    <h2>Rapports à imprimer ou enregistrer en PDF</h2>
+    <p class="mv-note">Le rapport s’ouvre dans la fenêtre d’impression du navigateur : choisissez « Enregistrer au format PDF » comme destination. Le rapport régional tient compte des filtres de la page.</p>
+    <div class="mv-rapports-row">
+      <label>Bilan individuel
+        <select class="dash-select" id="rp-msp" data-draw="rp-msp" aria-label="MSP du bilan"></select>
+      </label>
+      <button type="button" class="mv-btn mv-btn-main" id="rp-bilan">Bilan de la MSP</button>
+      <button type="button" class="mv-btn mv-btn-main" id="rp-regional">Rapport régional</button>
+      <label class="mv-check"><input type="checkbox" id="rp-liste"> Ajouter la liste des MSP en annexe</label>
+      <span class="mv-statut" id="rp-statut"></span>
+    </div>
+  </section>
 
   <div class="mv-filters" id="filtres">
     <label>Département
@@ -338,6 +426,7 @@ textarea.dash-input { resize: vertical; }
     <p class="mv-note" id="fiche-vide">Cliquez sur une MSP dans le tableau ci-dessus ou dans les relances pour afficher sa fiche.</p>
     <div id="fiche-contenu" hidden>
       <h3 data-draw="fv" data-field="msp">—</h3>
+      <button type="button" class="mv-btn" id="fiche-bilan">Bilan PDF de cette MSP</button>
       <dl>
         <div><dt>FINESS</dt><dd data-draw="fv" data-field="finess">—</dd></div>
         <div><dt>Commune · département</dt><dd><span data-draw="fv" data-field="ville">—</span> · <span data-draw="fv" data-field="departement">—</span></dd></div>
@@ -516,6 +605,7 @@ textarea.dash-input { resize: vertical; }
       <p class="mv-note" id="bilan-vide">Cliquez sur une auto-évaluation enregistrée pour afficher son bilan.</p>
       <div id="bilan-contenu" hidden>
         <h3 data-draw="bilan-titre">—</h3>
+        <button type="button" class="mv-btn" id="bilan-pdf">Bilan PDF de cette auto-évaluation</button>
         <div class="mv-bars" data-draw="bilan-axes" data-source="autoevals_tableau"></div>
         <div class="mv-bilan-detail" data-draw="bilan-detail" data-source="autoevals"></div>
       </div>
@@ -1397,7 +1487,8 @@ dash.draw('fiche-statut', (el) => {
   const SCOPES = ['https://graph.microsoft.com/Sites.ReadWrite.All', 'https://graph.microsoft.com/User.Read'];
   const G = 'https://graph.microsoft.com/v1.0';
   const CLE_CONF = 'mspv-sharepoint-config-v1';
-  const DEFAUT = { host: 'femashdf-my.sharepoint.com', sitePath: '/personal/eveanne_dacquet_femas-hdf_fr', listName: 'Essai suivi MSPV', jotformList: 'Auto-évaluation MSPV (Jotform)', statutList: 'Statut vaccinal MSPV (Jotform)' };
+  const DEFAUT = { host: 'femashdf-my.sharepoint.com', sitePath: '/personal/eveanne_dacquet_femas-hdf_fr', listName: 'Essai suivi MSPV', jotformList: 'Auto-évaluation MSPV (Jotform)', statutList: 'https://femashdf.sharepoint.com/sites/PPS/Lists/Statut%20vaccinal/AllItems.aspx' };
+  try { const c0 = JSON.parse(localStorage.getItem(CLE_CONF) || '{}'); if (c0.statutList === 'Statut vaccinal MSPV (Jotform)') { delete c0.statutList; localStorage.setItem(CLE_CONF, JSON.stringify(c0)); } } catch {}
   const conf = () => { try { return { ...DEFAUT, ...JSON.parse(localStorage.getItem(CLE_CONF) || '{}') }; } catch { return { ...DEFAUT }; } };
   const etat = { compte: null, siteId: null, listeAE: null, index: {}, connecte: false };
   let inst = null;
@@ -1605,7 +1696,8 @@ dash.draw('fiche-statut', (el) => {
 
 
   // ---------- Statut vaccinal (questionnaire Jotform « Saisie du statut vaccinal ») ----------
-  const etatST = { attente: [], listeId: null };
+  const etatST = { attente: [], listeId: null, siteId: null, carte: {} };
+  const lireLiens = () => { try { return JSON.parse(localStorage.getItem('mspv-statut-liens-v1') || '{}'); } catch { return {}; } };
   const nombre = (v) => { if (v === null || v === undefined || String(v).trim() === '') return null; const n = Number(String(v).replace(/\s/g, '').replace(',', '.')); return Number.isFinite(n) ? n : null; };
   const colonnesStatut = () => [
     { name: 'FINESS', text: {} }, { name: 'Periode', displayName: 'Période de recueil', text: {} },
@@ -1615,8 +1707,41 @@ dash.draw('fiche-statut', (el) => {
     { name: 'Pat65', displayName: 'Patientèle plus de 65 ans', number: { decimalPlaces: 'none' } }, { name: 'PatTotale', displayName: 'Patientèle totale', number: { decimalPlaces: 'none' } },
     { name: 'Commentaire', text: { allowMultipleLines: true } },
   ];
+  // Accepte un nom de liste (même site que le suivi) ou l’adresse complète d’une liste SharePoint
+  const resoudreListeStatut = async () => {
+    const v = String(conf().statutList || '').trim();
+    const m = v.match(/^https?:\/\/([^/]+)(\/.*?)\/Lists\/([^/?#]+)/i);
+    if (!m) { const l = await trouverListe(v); return l ? { siteId: etat.siteId, liste: l } : null; }
+    const site = await graph(`/sites/${m[1]}:${decodeURIComponent(m[2])}`);
+    const nom = decodeURIComponent(m[3]).trim().toLowerCase();
+    const listes = await tous(`/sites/${site.id}/lists?$select=id,name,displayName,webUrl&$top=200`);
+    const l = listes.find((x) => decodeURIComponent(String(x.webUrl || '')).toLowerCase().includes(`/lists/${nom}`)
+      || (x.displayName || '').trim().toLowerCase() === nom || (x.name || '').trim().toLowerCase() === nom);
+    return l ? { siteId: site.id, liste: l } : null;
+  };
+  // Relie les colonnes de la liste, quel que soit leur nom interne, d’après leur titre affiché
+  const RECO = [
+    ['FINESS', /finess/], ['Periode', /periode/], ['DateRequetes', /date/], ['Transmetteur', /fonction|transmet|personne/],
+    ['Pat018', /patient.*0.?18|0.?18.*patient/], ['Pat1126', /patient.*11.?26|11.?26.*patient/], ['Pat65', /patient.*65|65.*patient/], ['PatTotale', /patient.*total|total.*patient/],
+    ['MeningoACWY', /mening.*(acwy|a.?c.?w.?y)/], ['MeningoB', /mening.*\bb\b/], ['DTPc', /dtp/], ['ROR', /\bror\b/], ['HepatiteB', /hepatite|hep.?b/],
+    ['Pneumo65', /pneumo.*65/], ['Pneumo', /pneumo/], ['Zona65', /zona/], ['VRS65', /\bvrs\b/], ['HPV', /\bhpv\b|papillo/],
+    ['Commentaire', /comment/], ['NomMSP', /nom.*msp|^msp$/],
+  ];
+  const carteColonnes = (cols) => {
+    const carte = {};
+    cols.forEach((c) => {
+      const t = sansAccent(`${c.displayName || ''}`);
+      const r = RECO.find(([k, re]) => !carte[k] && re.test(t));
+      if (r) carte[r[0]] = c.name;
+    });
+    return carte;
+  };
   const construireStatut = (it) => {
-    const f = it.fields || {};
+    const brut = it.fields || {};
+    const carte = etatST.carte || {};
+    const f = { Title: brut.Title };
+    RECO.forEach(([k]) => { const v = brut[carte[k] || k]; f[k] = v && typeof v === 'object' ? (v.Value || v.LookupValue || JSON.stringify(v)) : v; });
+    if (f.NomMSP) f.Title = f.NomMSP;
     const periode = String(f.Periode || '').trim().toUpperCase().replace(/\s/g, '');
     const row = { jotform_id: String(it.id), msp_saisie: (f.Title || '').trim(), periode: /^T\d+$/.test(periode) ? periode : (periode || '?'),
       date: dateJF(f.DateRequetes, it.createdDateTime), cree: String(it.createdDateTime || ''), transmetteur: (f.Transmetteur || '').trim(), commentaire: (f.Commentaire || '').trim(),
@@ -1626,15 +1751,19 @@ dash.draw('fiche-statut', (el) => {
     return { row, finess: String(f.FINESS || '').trim() };
   };
   const chargerStatut = async () => {
-    const l = await trouverListe(conf().statutList);
-    if (!l) { etatST.listeId = null; etatST.attente = []; afficherAttenteStatut(); return null; }
-    etatST.listeId = l.id;
-    const items = await tous(`/sites/${etat.siteId}/lists/${l.id}/items?$expand=fields&$top=999`);
+    const r = await resoudreListeStatut();
+    if (!r) { etatST.listeId = null; etatST.attente = []; afficherAttenteStatut(); return null; }
+    etatST.listeId = r.liste.id; etatST.siteId = r.siteId;
+    const cols = await tous(`/sites/${r.siteId}/lists/${r.liste.id}/columns?$select=name,displayName,hidden&$top=500`);
+    etatST.carte = carteColonnes(cols.filter((c) => !c.hidden));
+    const items = await tous(`/sites/${r.siteId}/lists/${r.liste.id}/items?$expand=fields&$top=999`);
+    const lies = lireLiens();
     const msp = (window.dash.data('msp').data || []);
     const ok = new Map(); const attente = [];
     items.forEach((it) => {
       const { row, finess } = construireStatut(it);
-      let m = finess ? msp.find((x) => String(x.finess) === finess) : null;
+      const fin = finess || lies[row.jotform_id] || '';
+      let m = fin ? msp.find((x) => String(x.finess) === fin) : null;
       let sugg = null;
       if (!m) {
         const c = msp.map((x) => ({ x, sc: score(row.msp_saisie, '', x) })).sort((a, b) => b.sc - a.sc);
@@ -1670,7 +1799,12 @@ dash.draw('fiche-statut', (el) => {
       b.onclick = async () => {
         if (!sel.value) return; b.disabled = true;
         try {
-          await graph(`/sites/${etat.siteId}/lists/${etatST.listeId}/items/${a.row.jotform_id}/fields`, { method: 'PATCH', body: JSON.stringify({ FINESS: sel.value }) });
+          const liens = lireLiens(); liens[a.row.jotform_id] = sel.value;
+          try { localStorage.setItem('mspv-statut-liens-v1', JSON.stringify(liens)); } catch {}
+          if (etatST.carte.FINESS) {
+            try { await graph(`/sites/${etatST.siteId}/lists/${etatST.listeId}/items/${a.row.jotform_id}/fields`, { method: 'PATCH', body: JSON.stringify({ [etatST.carte.FINESS]: sel.value }) }); }
+            catch (e) { console.warn('FINESS non inscrit dans SharePoint', e); }
+          }
           await chargerStatut();
         } catch (e) { b.disabled = false; echec(e); }
       };
@@ -1680,6 +1814,7 @@ dash.draw('fiche-statut', (el) => {
   const creerListeStatut = async () => {
     if (!etat.connecte) { statut('Connectez-vous d’abord avec Microsoft.'); return; }
     const nom = conf().statutList;
+    if (/^https?:\/\//i.test(nom)) { statut((await resoudreListeStatut()) ? 'La liste du statut vaccinal indiquée existe et est accessible.' : 'La liste du statut vaccinal indiquée est introuvable ou inaccessible avec votre compte.'); return; }
     if (await trouverListe(nom)) { statut(`La liste « ${nom} » existe déjà.`); return; }
     statut('Création de la liste du statut vaccinal…');
     await graph(`/sites/${etat.siteId}/lists`, { method: 'POST', body: JSON.stringify({ displayName: nom, list: { template: 'genericList' }, columns: colonnesStatut() }) });
@@ -1746,6 +1881,263 @@ dash.draw('fiche-statut', (el) => {
     });
     boutons();
     if (!window.opener) connecter(false);
+  });
+})();
+</script>
+<script>
+// Rapports imprimables (PDF via la fenêtre d'impression du navigateur)
+(function () {
+  const SIGNATURE = ['LECLERE Laurine', 'Chargée de mission prévention vaccination — FEMAS Hauts-de-France', 'laurine.leclere@femas-hdf.fr · 07 72 14 73 25'];
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined && txt !== null) e.textContent = String(txt); return e; };
+  const D = (id) => { const d = window.dash.data(id); return d && d.status === 'ok' && d.data ? d.data : []; };
+  const fmtN = (n) => (n === null || n === undefined || n === '' ? '—' : Number(n).toLocaleString('fr-FR'));
+  const auj = () => new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const NIV = ['Structure engagée', 'Acteur vaccinal', 'Pilier prévention', 'Sentinelle santé'];
+  const COUL = ['#EEDD4E', '#8FD3D7', '#2FA9B0', '#176670'];
+  const coulNiv = (n) => { const i = NIV.indexOf(n); return i < 0 ? '#c3ccd0' : COUL[i]; };
+
+  const page = () => el('section', 'rp-page');
+  const entete = (titre, sous) => {
+    const h = el('header', 'rp-head');
+    const logos = el('div', 'rp-logos');
+    const a = el('img'); a.src = 'logo_msp_vaccinees.png'; a.alt = 'MSP Vaccinées';
+    const b = el('img'); b.src = 'logo_femas_hdf.png'; b.alt = 'FEMAS Hauts-de-France';
+    logos.append(a, b);
+    const t = el('div', 'rp-titres');
+    t.append(el('p', 'rp-sur', 'FEMAS Hauts-de-France · démarche MSP Vaccinées'), el('h1', '', titre));
+    if (sous) t.append(el('p', 'rp-sous', sous));
+    h.append(logos, t);
+    return h;
+  };
+  const pied = () => {
+    const f = el('footer', 'rp-pied');
+    const s = el('div', 'rp-sign');
+    SIGNATURE.forEach((l, i) => s.append(el(i ? 'span' : 'b', '', l)));
+    f.append(s, el('span', 'rp-tag', 'Je pense à moi et aux autres, je suis vacciné'));
+    return f;
+  };
+  const titre2 = (t) => el('h2', 'rp-h2', t);
+  const tuile = (lib, val, pied2) => { const d = el('div', 'rp-tuile'); d.append(el('span', 'rp-tl', lib), el('span', 'rp-tv', val)); if (pied2) d.append(el('span', 'rp-tp', pied2)); return d; };
+  const barres = (rows, lib, val, max, fmt, couleur) => {
+    const w = el('div', 'rp-barres');
+    const m = Math.max(1, ...rows.map((r) => Number(r[val]) || 0));
+    const mx = (r) => (typeof max === 'string' ? Number(r[max]) || 1 : (max || m));
+    rows.forEach((r) => {
+      const l = el('div', 'rp-barre');
+      const tr = el('div', 'rp-piste'); const f = el('div', 'rp-plein');
+      f.style.width = `${Math.max(0, Math.min(100, (100 * (Number(r[val]) || 0)) / mx(r)))}%`;
+      f.style.background = typeof couleur === 'function' ? couleur(r) : (couleur || '#2FA9B0');
+      tr.append(f);
+      l.append(el('span', 'rp-bl', r[lib]), tr, el('span', 'rp-bv', fmt ? fmt(r) : fmtN(r[val])));
+      w.append(l);
+    });
+    return w;
+  };
+  const tableau = (entetes, lignes, cls) => {
+    const t = el('table', `rp-table ${cls || ''}`);
+    const th = el('tr'); entetes.forEach((x) => th.append(el('th', '', x)));
+    const thead = el('thead'); thead.append(th);
+    const tb = el('tbody');
+    lignes.forEach((l) => { const tr = el('tr'); l.forEach((c) => { if (c instanceof Node) { const td = el('td'); td.append(c); tr.append(td); } else tr.append(el('td', typeof c === 'number' ? 'rp-num' : '', c)); }); tb.append(tr); });
+    t.append(thead, tb); return t;
+  };
+  const jauge = (total) => {
+    const w = el('div', 'rp-jauge');
+    const bornes = [[26, 44], [45, 63], [64, 82], [83, 103]];
+    const bar = el('div', 'rp-jbar');
+    bornes.forEach(([a, b], i) => { const s = el('div', 'rp-jseg'); s.style.background = COUL[i]; s.style.flex = String(b - a + 1); s.append(el('span', '', NIV[i])); bar.append(s); });
+    w.append(bar);
+    if (total !== null && total !== undefined) {
+      const m = el('div', 'rp-jmark'); m.style.left = `${(100 * (total - 26 + 0.5)) / 78}%`; m.append(el('span', '', `${total} pts`)); w.append(m);
+    }
+    return w;
+  };
+  const statutTable = (rows) => {
+    const ent = ['Indicateur (cible)', ...rows.map((r) => `${r.periode} · ${window.mvDate(r.date)}`)];
+    if (rows.length > 1) ent.push('Évolution');
+    const lignes = window.MV_IND.map(([k, lib, , cible, den]) => {
+      const cells = rows.map((r) => { if (r[k] === null || r[k] === undefined) return '—'; const t = window.mvTaux(r, k, den); return `${fmtN(r[k])}${t !== null ? ` (${t} ‰)` : ''}`; });
+      const l = [`${lib} (${cible})`, ...cells];
+      if (rows.length > 1) {
+        const a = rows[0]; const b = rows[rows.length - 1];
+        const ta = window.mvTaux(a, k, den); const tb = window.mvTaux(b, k, den);
+        l.push(ta !== null && tb !== null ? `${tb - ta >= 0 ? '+' : ''}${tb - ta} ‰` : (a[k] != null && b[k] != null ? `${b[k] - a[k] >= 0 ? '+' : ''}${b[k] - a[k]}` : '—'));
+      }
+      return l;
+    });
+    lignes.push(['Patientèle totale', ...rows.map((r) => fmtN(r.tot)), ...(rows.length > 1 ? [''] : [])]);
+    return tableau(ent, lignes, 'rp-statut');
+  };
+
+  // ---------------- Bilan individuel ----------------
+  const bilanMSP = (finess, cleAE) => {
+    const brut = D('msp').find((r) => r.finess === finess);
+    if (!brut) return null;
+    const sel = D('selection').find((r) => r.finess === finess) || brut;
+    const ae = D('autoevals_tableau').filter((r) => r.finess === finess);
+    const a = cleAE ? ae.find((r) => r.cle === cleAE) : ae[0];
+    const detail = a ? D('autoevals').find((r) => r.id === a.cle) : null;
+    const avant = a ? ae.find((r) => r.cle !== a.cle && (r.annee < a.annee || (r.annee === a.annee && String(r.date_remplissage) < String(a.date_remplissage)))) : null;
+    const st = D('statut').filter((r) => r.finess === finess).sort((x, y) => x.periode_n - y.periode_n || String(x.date).localeCompare(String(y.date)));
+    const pages = [];
+
+    const p1 = page();
+    p1.append(entete(`Bilan ${a ? a.annee : ''} · ${brut.msp}`.trim(), [brut.ville, brut.departement].filter(Boolean).join(' · ')));
+    const synth = el('div', 'rp-synth');
+    const bloc = el('div', 'rp-niveau');
+    bloc.style.borderColor = coulNiv(a ? a.niveau : sel.niveau);
+    bloc.append(el('span', 'rp-tl', 'Niveau MSP Vaccinées'), el('span', 'rp-nv', (a ? a.niveau : sel.niveau) || 'Non évaluée'));
+    if (a) bloc.append(el('span', 'rp-tp', `Auto-évaluation du ${window.mvDate(a.date_remplissage)}${a.rempli_par ? ` · ${a.rempli_par}` : ''}`));
+    const tuiles = el('div', 'rp-tuiles');
+    tuiles.append(tuile('Score total', a ? `${a.total} / 103` : '—', avant ? `${a.total - avant.total >= 0 ? '+' : ''}${a.total - avant.total} pts depuis ${avant.annee}` : 'première auto-évaluation'));
+    tuiles.append(tuile('Entrée dans la démarche', brut.annee_entree || '—'));
+    tuiles.append(tuile('Recueils du statut vaccinal', st.length ? st.map((r) => r.periode).join(', ') : 'aucun'));
+    synth.append(bloc, tuiles);
+    p1.append(synth);
+    if (a) {
+      p1.append(jauge(a.total));
+      p1.append(titre2('Score par axe'));
+      p1.append(barres(window.mvGrille.map((ax) => ({ lib: ax.titre, v: a[ax.cle], max: ax.max, prev: avant ? avant[ax.cle] : null })), 'lib', 'v', 'max', (r) => `${r.v} / ${r.max}${r.prev !== null ? `  (${r.v - r.prev >= 0 ? '+' : ''}${r.v - r.prev})` : ''}`, '#2FA9B0'));
+      if (detail) {
+        const forts = []; const progres = [];
+        window.mvGrille.forEach((ax) => ax.criteres.forEach((c) => {
+          const pts = Number(detail[`p_${c.cle}`]) || 0;
+          const max = Math.max(...c.options.map((o) => o[1])); const min = Math.min(...c.options.map((o) => o[1]));
+          if (pts >= max) forts.push(c.critere);
+          else if ((pts - min) / (max - min || 1) < 0.5) {
+            const suiv = c.options.find((o) => o[1] === pts + 1);
+            progres.push(`${c.critere}${suiv ? ` — prochaine étape : « ${suiv[0]} »` : ''}`);
+          }
+        }));
+        const deux = el('div', 'rp-deux');
+        const f = el('div', 'rp-encart rp-ok'); f.append(el('h3', '', `Points forts (${forts.length})`));
+        const ul1 = el('ul'); (forts.length ? forts : ['Aucun critère au niveau maximal pour l’instant']).forEach((x) => ul1.append(el('li', '', x))); f.append(ul1);
+        const g = el('div', 'rp-encart rp-prog'); g.append(el('h3', '', `Axes de progrès (${progres.length})`));
+        const ul2 = el('ul'); (progres.length ? progres : ['Aucun critère en dessous de la moitié de l’échelle']).forEach((x) => ul2.append(el('li', '', x))); g.append(ul2);
+        deux.append(f, g); p1.append(deux);
+      }
+    } else {
+      p1.append(el('p', 'rp-note', 'Aucune auto-évaluation enregistrée pour cette MSP : le bilan présente le suivi et le statut vaccinal transmis.'));
+    }
+    p1.append(pied()); pages.push(p1);
+
+    if (detail) {
+      const p2 = page();
+      p2.append(entete(`Détail de l’auto-évaluation ${a.annee}`, brut.msp));
+      window.mvGrille.forEach((ax) => {
+        p2.append(titre2(`${ax.titre} — ${a[ax.cle]} / ${ax.max}`));
+        p2.append(tableau(['Critère', 'Réponse', 'Points'], ax.criteres.map((c) => [c.critere, detail[`r_${c.cle}`] || '—', `${detail[`p_${c.cle}`] ?? '—'} / ${Math.max(...c.options.map((o) => o[1]))}`]), 'rp-crit'));
+      });
+      p2.append(pied()); pages.push(p2);
+    }
+
+    const p3 = page();
+    p3.append(entete('Statut vaccinal et plan d’action', brut.msp));
+    p3.append(titre2('Statut vaccinal transmis (prescriptions, taux pour 1 000 patients)'));
+    if (st.length) p3.append(statutTable(st));
+    else p3.append(el('p', 'rp-note', 'Aucun recueil du statut vaccinal transmis pour l’instant.'));
+    p3.append(titre2('Actions et plan d’action'));
+    const champs = [['Actions réalisées', detail && detail.actions_realisees], ['Campagnes vaccinales (suivi)', brut.campagnes],
+      ...window.mvLibres.map(([k, l]) => [l, detail && detail[k]]), ['Pistes d’amélioration (suivi FEMAS)', brut.pistes]].filter(([, v]) => v && String(v).trim());
+    if (champs.length) { const dl = el('dl', 'rp-dl'); champs.forEach(([l, v]) => { const d = el('div'); d.append(el('dt', '', l), el('dd', '', String(v).replace(/\s*•\s*/g, '\n• ').trim())); dl.append(d); }); p3.append(dl); }
+    else p3.append(el('p', 'rp-note', 'Aucun élément de plan d’action renseigné.'));
+    p3.append(pied()); pages.push(p3);
+    return { titre: `Bilan MSP Vaccinées ${a ? a.annee : ''} - ${brut.msp}`.trim(), pages };
+  };
+
+  // ---------------- Rapport régional ----------------
+  const rapportRegional = (avecListe) => {
+    const sel = D('selection'); const k = D('kpis')[0] || {};
+    const p = window.dash.params();
+    const filtres = [p.departement && `Département : ${p.departement}`, p.cpam && `CPAM : ${p.cpam}`, p.niveau && `Niveau : ${p.niveau}`].filter(Boolean);
+    const pages = [];
+    const p1 = page();
+    p1.append(entete('Rapport d’activité MSP Vaccinées', `Données au ${auj()}${filtres.length ? ` · ${filtres.join(' · ')}` : ' · ensemble des Hauts-de-France'}`));
+    const t = el('div', 'rp-tuiles rp-tuiles6');
+    t.append(tuile('MSP engagées', fmtN(k.msp_engagees)), tuile('Auto-évaluées', fmtN(k.evaluees), `${k.part_evaluees ?? 0} % des MSP`),
+      tuile('Vaccination au projet de santé', fmtN(k.projet_sante)), tuile('Actions mises en place', fmtN(k.actions)), tuile('Référent qualité', fmtN(k.referent)),
+      tuile('T0 statut vaccinal transmis', fmtN((D('statut_kpis')[0] || {}).t0)));
+    p1.append(t);
+    const deux = el('div', 'rp-deux');
+    const g = el('div'); g.append(titre2('Carte des MSP engagées'));
+    const svg = document.querySelector('#carte .mv-map svg');
+    const m = el('div', 'mv-map rp-carte'); if (svg) m.append(svg.cloneNode(true)); else m.append(el('p', 'rp-note', 'Carte indisponible.'));
+    g.append(m);
+    const lg = el('div', 'rp-legende'); [...NIV, 'Non évaluée'].forEach((n) => { const s = el('span'); const c = el('i'); c.style.background = coulNiv(n); s.append(c, document.createTextNode(n)); lg.append(s); }); g.append(lg);
+    const d = el('div'); d.append(titre2('Répartition par niveau'));
+    d.append(barres(D('niveaux'), 'niveau', 'n', null, null, (r) => coulNiv(r.niveau)));
+    d.append(titre2('Par département'));
+    d.append(tableau(['Département', 'Engagées', 'Auto-évaluées'], D('territoires').map((r) => [r.departement, r.engagees, r.evaluees])));
+    deux.append(g, d); p1.append(deux);
+    p1.append(pied()); pages.push(p1);
+
+    const p2 = page();
+    p2.append(entete('Actions, auto-évaluations et statut vaccinal', `Données au ${auj()}`));
+    const trois = el('div', 'rp-trois');
+    [['Campagnes vaccinales', D('campagnes'), 'campagne'], ['Type d’actions', D('types'), 'type'], ['Professionnels formés', D('formes'), 'part']].forEach(([tt, rows, lib]) => {
+      const c = el('div'); c.append(el('h3', 'rp-h3', tt), barres(rows, lib, 'n')); trois.append(c);
+    });
+    p2.append(trois);
+    const ids = new Set(sel.map((r) => r.finess));
+    const derniers = new Map(); D('autoevals_tableau').forEach((r) => { if (ids.has(r.finess) && !derniers.has(r.finess)) derniers.set(r.finess, r); });
+    const ae = [...derniers.values()];
+    p2.append(titre2(`Auto-évaluations (${ae.length} MSP, dernière auto-évaluation de chacune)`));
+    if (ae.length) {
+      const moy = (key) => Math.round((10 * ae.reduce((s, r) => s + r[key], 0)) / ae.length) / 10;
+      p2.append(barres([...window.mvGrille.map((ax) => ({ lib: ax.titre, v: moy(ax.cle), max: ax.max })), { lib: 'Score total', v: moy('total'), max: 103 }], 'lib', 'v', 'max', (r) => `${r.v.toLocaleString('fr-FR')} / ${r.max}`));
+      p2.append(el('p', 'rp-note', 'Score moyen par axe, rapporté au maximum de l’axe.'));
+    } else p2.append(el('p', 'rp-note', 'Aucune auto-évaluation enregistrée dans le tableau de bord.'));
+    const sk = D('statut_kpis')[0] || {};
+    p2.append(titre2(`Statut vaccinal transmis (${fmtN(sk.msp)} MSP · ${sk.libelle || ''})`));
+    const si = D('statut_indic');
+    if (si.some((r) => r.prescriptions)) p2.append(tableau(['Indicateur', 'Prescriptions', 'Taux pour 1 000 patients de la tranche visée'], si.map((r) => [r.indicateur, r.prescriptions || r.taux !== null ? fmtN(r.prescriptions) : '—', r.taux === null ? '—' : `${r.taux} ‰`])));
+    else p2.append(el('p', 'rp-note', 'Aucun statut vaccinal transmis pour l’instant.'));
+    p2.append(pied()); pages.push(p2);
+
+    if (avecListe) {
+      const p3 = page();
+      p3.append(entete('Annexe — MSP engagées', `${sel.length} MSP · données au ${auj()}`));
+      const t0 = new Set(D('statut').filter((r) => r.periode === 'T0').map((r) => r.finess));
+      p3.append(tableau(['MSP', 'Département', 'Niveau', 'Score', 'Projet de santé', 'Actions', 'T0 transmis'],
+        [...sel].sort((x, y) => x.msp.localeCompare(y.msp)).map((r) => { const a = derniers.get(r.finess); return [r.msp, r.departement || '—', r.niveau || 'Non évaluée', a ? `${a.total} / 103` : '—', r.vacc_projet_sante, r.actions_en_place, t0.has(r.finess) ? 'Oui' : 'Non']; }), 'rp-annexe'));
+      p3.append(pied()); pages.push(p3);
+    }
+    return { titre: `Rapport MSP Vaccinées - ${new Date().toISOString().slice(0, 10)}`, pages };
+  };
+
+  // ---------------- Impression ----------------
+  const imprimer = (r) => {
+    if (!r) return false;
+    let z = document.getElementById('rapport');
+    if (!z) { z = el('div', 'rp'); z.id = 'rapport'; document.body.append(z); }
+    z.replaceChildren(...r.pages);
+    const titreAvant = document.title; document.title = r.titre;
+    document.body.classList.add('rp-on');
+    const fin = () => { document.body.classList.remove('rp-on'); document.title = titreAvant; window.removeEventListener('afterprint', fin); };
+    window.addEventListener('afterprint', fin);
+    const imgs = [...z.querySelectorAll('img')].filter((i) => !i.complete);
+    Promise.all(imgs.map((i) => new Promise((ok) => { i.onload = ok; i.onerror = ok; }))).then(() => setTimeout(() => window.print(), 150));
+    return true;
+  };
+  window.mvRapport = { bilanMSP, rapportRegional, imprimer };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const msg = (t) => { const s = document.getElementById('rp-statut'); if (s) s.textContent = t; };
+    const pret = () => { if (!D('msp').length) { msg('Chargez d’abord les données (connexion Microsoft ou import Excel).'); return false; } msg(''); return true; };
+    const b1 = document.getElementById('rp-bilan');
+    if (b1) b1.addEventListener('click', () => { if (!pret()) return; const f = document.getElementById('rp-msp').value; if (!f) { msg('Choisissez une MSP.'); return; } imprimer(bilanMSP(f)); });
+    const b2 = document.getElementById('rp-regional');
+    if (b2) b2.addEventListener('click', () => { if (!pret()) return; imprimer(rapportRegional(document.getElementById('rp-liste').checked)); });
+    const b3 = document.getElementById('fiche-bilan');
+    if (b3) b3.addEventListener('click', () => { if (window.mvState.fiche) imprimer(bilanMSP(window.mvState.fiche)); });
+    const b4 = document.getElementById('bilan-pdf');
+    if (b4) b4.addEventListener('click', () => { const r = (D('autoevals_tableau').find((x) => x.cle === window.mvState.bilan)); if (r) imprimer(bilanMSP(r.finess, r.cle)); });
+  });
+  window.dash.draw('rp-msp', (s) => {
+    const cur = s.value;
+    const rows = [...D('msp')].sort((a, b) => a.msp.localeCompare(b.msp));
+    s.replaceChildren(new Option('Choisir une MSP…', ''), ...rows.map((r) => new Option(r.msp, r.finess)));
+    s.value = rows.some((r) => r.finess === cur) ? cur : '';
   });
 })();
 </script>

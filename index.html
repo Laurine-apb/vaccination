@@ -125,6 +125,7 @@ textarea.dash-input { resize: vertical; }
 .mv-rapports-row { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); align-items: end; }
 .mv-rapports-row label { display: flex; flex-direction: column; gap: 4px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
 .mv-rapports-row label.mv-check { flex-direction: row; align-items: center; }
+
 </style>
 </head>
 <body>
@@ -238,10 +239,69 @@ textarea.dash-input { resize: vertical; }
 .mv-bilan .mv-wide { grid-column: 1 / -1; }
 .mv-pts { font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); }
 @media print { .mv-nav, .mv-filters { display: none; } .mv-scroll { overflow: visible; } }
+/* ===== Mise en forme alignée sur MSP Sans Tabac ===== */
+body { padding: 0 0 calc(40px + env(safe-area-inset-bottom, 0px)) !important; font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+html body .mv { max-width: none; margin: 0; gap: 0; font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --mv-bleu: #2657F1; --mv-teal-fonce: #176670; --mv-carte: var(--color-panel); --mv-fond-clair: color-mix(in srgb, #2FA9B0 9%, var(--color-panel)); }
+html body .mv-bandeau { border: 0; border-radius: 0; padding: calc(14px + env(safe-area-inset-top, 0px)) 26px 14px; gap: 18px 26px;
+  background: linear-gradient(120deg, #176670 0%, #2FA9B0 45%, #2E8FD6 75%, #2657F1 100%); color: #fff; }
+html body .mv-bandeau::before { top: auto; bottom: 0; height: 4px; background: linear-gradient(90deg, #EEDD4E 0 30%, transparent 30%); }
+html body .mv-bandeau .mv-plaque { box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+html body .mv-bandeau .mv-logo-mspv { height: 74px; }
+html body .mv-bandeau .mv-logo-femas { height: 40px; }
+html body .mv-bandeau .mv-sub { color: rgba(255,255,255,.85); font-weight: 600; text-transform: uppercase; font-size: .74rem; letter-spacing: .04em; }
+html body .mv-bandeau h1 { font-family: inherit; font-weight: 700; font-size: 1.45rem; color: #fff; margin-top: 2px; }
+html body .mv-bandeau h1 em { color: #EEDD4E; }
+html body .mv-bandeau .mv-lead { color: rgba(255,255,255,.92); font-size: .88rem; }
+html body .mv-bandeau .mv-lead b { color: #fff; background: rgba(255,255,255,.16); border-radius: 4px; padding: 0 5px; }
+html body .mv-onglets { display: flex; background: var(--color-panel); border-bottom: 1px solid var(--color-border-line); position: sticky; top: 0; z-index: 20; overflow-x: auto; scrollbar-width: none; }
+html body .mv-onglets button { flex: none; padding: 13px 20px; border: 0; background: none; font: inherit; font-size: .92rem; cursor: pointer; color: var(--color-fg-muted); border-bottom: 3px solid transparent; white-space: nowrap; }
+html body .mv-onglets button:hover { color: var(--mv-teal-strong); }
+html body .mv-onglets button.actif { color: var(--mv-teal-strong); border-bottom-color: #EEDD4E; font-weight: 600; }
+html body .mv-main { max-width: 1220px; margin: 0 auto; padding: 20px 20px 30px; display: flex; flex-direction: column; gap: 18px; }
+html body .mv-main [hidden] { display: none !important; }
+html body .mv-main > section, html body .mv-bloc-filtres { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 10px; padding: 18px 20px; }
+html body .mv-main > section.mv-panel { border-radius: 10px; }
+html body .mv section > h2::before { display: none; }
+html body .mv h2, html body .mv-main > section > h2 { font-size: 1.02rem; font-weight: 700; color: var(--mv-teal-strong); margin: 0 0 4px; }
+html body .mv-note { font-size: .8rem; }
+html body .mv-main .mv-panel .mv-panel, html body .mv-main section .mv-panel { background: var(--mv-fond-clair); border-color: transparent; border-radius: 10px; }
+html body .mv-cards { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+html body .mv-card { border-top: 1px solid var(--color-border-line); border-radius: 10px; padding: 15px 17px; min-height: 0; background: var(--color-panel); }
+html body .mv-card .mv-big, html body .mv-big { font-family: inherit; font-weight: 700; font-size: 1.7rem; color: var(--mv-teal-strong); }
+html body .mv-card-label { order: 2; font-size: .79rem; }
+html body .mv-card .mv-big { order: 1; }
+html body .mv-card-foot { order: 3; font-size: .74rem; }
+html body .mv-card.mv-alert { border-top-color: var(--color-border-line); }
+html body .mv-card.mv-alert .mv-big { color: var(--color-bad); }
+html body .mv-track { height: 18px; border-radius: 5px; background: var(--mv-fond-clair); }
+html body .mv-fill { border-radius: 5px; }
+html body .mv-bar { font-size: .84rem; }
+html body .mv-btn, html body .mv-nav button { border-radius: 6px !important; padding: 9px 16px; font-weight: 600; font-size: .86rem; background: var(--color-panel); color: var(--mv-teal-strong); border: 1px solid var(--mv-teal); }
+html body .mv-btn:hover { background: var(--mv-teal-soft); }
+html body .mv-btn-main { background: var(--mv-teal-deep); color: #fff; border-color: var(--mv-teal-deep); }
+html body .mv-btn-main:hover { background: #10505a; }
+html body .dash-select, html body .dash-input { border-radius: 6px; font-size: .86rem; }
+html body .mv-filters label, html body .mv-flux, html body .mv-ae-head label, html body .mv-rapports-row label { font-weight: 600; font-size: .76rem; }
+html body .mv-table th { background: var(--mv-fond-clair); color: var(--mv-teal-strong); font-weight: 600; font-size: .74rem; text-transform: uppercase; letter-spacing: .3px; padding: 9px 10px; border-bottom: 1px solid var(--color-border-line); }
+html body .mv-table td { padding: 8px 10px; }
+html body .mv-badge { border: 0; background: var(--mv-teal-soft); color: var(--mv-teal-strong); font-weight: 600; font-size: .72rem; padding: 3px 9px; }
+html body .mv-etape { color: var(--mv-teal-strong); }
+html body .mv-footer { border-top: 0; justify-content: center; text-align: center; flex-direction: column; padding: 10px 0 0; }
+html body .mv-axe legend { color: var(--mv-teal-strong); }
+@media (max-width: 640px) {
+html body .mv-bandeau { padding: 12px 16px; }
+html body .mv-bandeau .mv-logo-mspv { height: 56px; }
+html body .mv-bandeau .mv-logo-femas { height: 30px; }
+html body .mv-main { padding: 14px 12px 24px; }
+html body .mv-onglets button { padding: 12px 14px; } }
+@media print {
+html body .mv-onglets { display: none; } }
+
 </style>
 
 <div class="mv">
-  <header id="entete" class="mv-hero">
+  <header id="entete" class="mv-hero mv-bandeau">
     <div class="mv-plaque">
       <img class="mv-logo-mspv" src="logo_msp_vaccinees.png" alt="MSP Vaccinées – Je pense à moi et aux autres, je suis vacciné">
       <img class="mv-logo-femas" src="logo_femas_hdf.png" alt="FEMAS Hauts-de-France – avec l’exercice coordonné">
@@ -252,8 +312,17 @@ textarea.dash-input { resize: vertical; }
       <p class="mv-lead" data-read lang="fr"><b data-draw="kpi" data-source="kpis" data-field="msp_engagees" data-row="0">—</b> MSP engagées dans la démarche, dont <b data-draw="kpi" data-source="kpis" data-field="evaluees" data-row="0">—</b> auto-évaluées et <b data-draw="kpi" data-source="kpis" data-field="actions" data-row="0">—</b> avec des actions mises en place. <b data-draw="kpi" data-source="kpis" data-field="relances_retard" data-row="0">—</b> relance(s) programmée(s) sont dépassées sans rencontre depuis.</p>
     </div>
   </header>
+  <nav class="mv-onglets" id="sommaire" aria-label="Onglets" role="tablist">
+    <button type="button" role="tab" data-tab="vue">Vue d’ensemble</button>
+    <button type="button" role="tab" data-tab="msp">MSP par MSP</button>
+    <button type="button" role="tab" data-tab="statut">Statut vaccinal</button>
+    <button type="button" role="tab" data-tab="autoeval">Auto-évaluations</button>
+    <button type="button" role="tab" data-tab="rapports">Rapports PDF</button>
+    <button type="button" role="tab" data-tab="donnees">Données et connexion</button>
+  </nav>
+  <main class="mv-main">
 
-  <section id="donnees" class="mv-panel mv-import">
+  <section id="donnees" data-onglet="donnees" class="mv-panel mv-import">
     <h2>Données du suivi</h2>
     <p class="mv-note">Aucune donnée n’est publiée sur ce site : tout est lu dans votre navigateur et gardé sur cet ordinateur. À faire une fois, puis les données se rechargent à chaque ouverture.</p>
     <h3 class="mv-etape">1. Connexion Microsoft (listes SharePoint)</h3>
@@ -304,21 +373,8 @@ textarea.dash-input { resize: vertical; }
     </details>
   </section>
 
-  <nav class="mv-nav" id="sommaire" aria-label="Aller à">
-    <button type="button" data-goto="rapports">Rapports PDF</button>
-    <button type="button" data-goto="chiffres">Chiffres clés</button>
-    <button type="button" data-goto="niveaux">Niveaux</button>
-    <button type="button" data-goto="actions">Campagnes et actions</button>
-    <button type="button" data-goto="territoires">Territoires</button>
-    <button type="button" data-goto="carte">Carte</button>
-    <button type="button" data-goto="engagement">MSP par MSP</button>
-    <button type="button" data-goto="relances">Relances</button>
-    <button type="button" data-goto="statut">Statut vaccinal</button>
-    <button type="button" data-goto="autoevaluation">Auto-évaluation</button>
-    <button type="button" data-goto="historique">Historique</button>
-  </nav>
 
-  <section id="rapports" class="mv-panel">
+  <section id="rapports" data-onglet="rapports" class="mv-panel">
     <h2>Rapports à imprimer ou enregistrer en PDF</h2>
     <p class="mv-note">Le rapport s’ouvre dans la fenêtre d’impression du navigateur : choisissez « Enregistrer au format PDF » comme destination. Le rapport régional tient compte des filtres de la page.</p>
     <div class="mv-rapports-row">
@@ -332,7 +388,7 @@ textarea.dash-input { resize: vertical; }
     </div>
   </section>
 
-  <div class="mv-filters" id="filtres">
+  <div class="mv-filters mv-bloc-filtres" id="filtres" data-onglet="vue msp statut rapports">
     <label>Département
       <select class="dash-select" data-draw="f-departement" aria-label="Département" data-source="msp"></select>
     </label>
@@ -352,7 +408,7 @@ textarea.dash-input { resize: vertical; }
     <button type="button" class="mv-btn" id="f-reset">Réinitialiser</button>
   </div>
 
-  <section id="chiffres">
+  <section id="chiffres" data-onglet="vue">
     <h2>Chiffres clés</h2>
     <div class="mv-cards">
       <div class="mv-card" id="carte-engagees"><span class="mv-card-label">MSP engagées</span><span class="mv-big" data-draw="kpi" data-source="kpis" data-field="msp_engagees" data-row="0">—</span><span class="mv-card-foot">convention MSPV</span></div>
@@ -364,13 +420,13 @@ textarea.dash-input { resize: vertical; }
     </div>
   </section>
 
-  <section id="niveaux">
+  <section id="niveaux" data-onglet="vue">
     <h2>Où en sont les MSP du réseau ?</h2>
     <p class="mv-note">Répartition par niveau d’auto-évaluation, de « Structure engagée » à « Sentinelle santé ». Cliquez sur une barre pour filtrer la page sur ce niveau.</p>
     <div class="mv-panel"><div class="mv-bars" data-draw="bars-niveaux" data-source="niveaux"></div></div>
   </section>
 
-  <section id="actions">
+  <section id="actions" data-onglet="vue">
     <h2>Campagnes et actions</h2>
     <div class="mv-two">
       <div class="mv-panel" id="bloc-campagnes">
@@ -391,7 +447,7 @@ textarea.dash-input { resize: vertical; }
     </div>
   </section>
 
-  <section id="territoires">
+  <section id="territoires" data-onglet="vue">
     <h2>Engagement par département</h2>
     <p class="mv-note">Barre claire : MSP engagées. Barre foncée : MSP auto-évaluées.</p>
     <div class="mv-panel">
@@ -400,7 +456,7 @@ textarea.dash-input { resize: vertical; }
     </div>
   </section>
 
-  <section id="carte">
+  <section id="carte" data-onglet="vue">
     <h2>Carte des MSP engagées</h2>
     <p class="mv-note">Chaque point est une MSP, placée au centre de sa commune et colorée selon son niveau d’auto-évaluation. Survolez un point pour voir la MSP, cliquez pour ouvrir sa fiche. Les filtres de la page s’appliquent à la carte.</p>
     <div class="mv-panel">
@@ -415,7 +471,7 @@ textarea.dash-input { resize: vertical; }
     </div>
   </section>
 
-  <section id="engagement">
+  <section id="engagement" data-onglet="msp">
     <h2>Où en est chaque MSP ?</h2>
     <p class="mv-note">Une ligne par MSP, triées par niveau puis par nombre de critères acquis. Cliquez sur une ligne pour ouvrir la fiche de la MSP.</p>
     <div class="mv-toolbar">
@@ -441,7 +497,7 @@ textarea.dash-input { resize: vertical; }
     </div>
   </section>
 
-  <section id="fiche" class="mv-panel mv-fiche">
+  <section id="fiche" data-onglet="msp" class="mv-panel mv-fiche">
     <h2>Fiche MSP</h2>
     <p class="mv-note" id="fiche-vide">Cliquez sur une MSP dans le tableau ci-dessus ou dans les relances pour afficher sa fiche.</p>
     <div id="fiche-contenu" hidden>
@@ -478,7 +534,7 @@ textarea.dash-input { resize: vertical; }
     </div>
   </section>
 
-  <section id="relances">
+  <section id="relances" data-onglet="msp">
     <h2>Relances</h2>
     <p class="mv-note">Toutes les dates de relance saisies dans le suivi. En rouge : date passée sans rencontre enregistrée depuis. Cliquez sur une ligne pour ouvrir la fiche.</p>
     <div class="mv-scroll">
@@ -497,7 +553,7 @@ textarea.dash-input { resize: vertical; }
     </div>
   </section>
 
-  <section id="statut">
+  <section id="statut" data-onglet="statut">
     <h2>Statut vaccinal transmis par les MSP</h2>
     <p class="mv-note">Données saisies par les MSP dans le questionnaire Jotform « Saisie du statut vaccinal » (T0, T1…) : nombre de prescriptions issues des requêtes dans le logiciel métier. Le taux est calculé pour 1 000 patients de la tranche visée par l’indicateur (patientèle totale pour les indicateurs « tout public »). Les filtres de la page s’appliquent.</p>
     <div class="mv-filters">
@@ -526,7 +582,7 @@ textarea.dash-input { resize: vertical; }
     </div>
   </section>
 
-  <section id="autoevaluation">
+  <section id="autoevaluation" data-onglet="autoeval">
     <h2>Auto-évaluation MSP Vaccinée</h2>
     <p class="mv-note">Reprend la grille MSP Vaccinée : 26 critères répartis en 4 axes, notés de 26 à 103 points. Le score et le niveau se calculent au fil des réponses. Une auto-évaluation par MSP et par année : enregistrer à nouveau la même année remplace la précédente.</p>
     <form class="mv-form mv-panel" id="ae-form" novalidate>
@@ -598,7 +654,7 @@ textarea.dash-input { resize: vertical; }
     </form>
   </section>
 
-  <section id="historique">
+  <section id="historique" data-onglet="autoeval">
     <h2>Auto-évaluations enregistrées</h2>
     <p class="mv-note">La plus récente en premier. L’évolution compare le score à l’auto-évaluation précédente de la même MSP. Cliquez sur une ligne pour afficher le bilan.</p>
     <p class="mv-note">Une fois connectée avec Microsoft, les auto-évaluations remplies par les MSP sur Jotform arrivent ici automatiquement, et celles saisies sur ce tableau de bord sont enregistrées dans SharePoint et partagées avec l’équipe. Hors connexion, elles restent sur cet ordinateur ; l’export et l’import servent de sauvegarde.</p>
@@ -632,7 +688,7 @@ textarea.dash-input { resize: vertical; }
     </div>
   </section>
 
-  <details id="definitions">
+  <details id="definitions" data-onglet="vue msp statut">
     <summary>Comment les chiffres sont calculés</summary>
     <ul>
       <li>MSP engagées : MSP dont la case « MSPV » est cochée dans la liste de suivi (la ligne modèle sans convention est écartée).</li>
@@ -649,6 +705,7 @@ textarea.dash-input { resize: vertical; }
     <span class="mv-tagline">Je pense à moi et aux autres, je suis vacciné</span>
     <span>FEMAS Hauts-de-France · démarche MSP Vaccinées</span>
   </footer>
+  </main>
 </div>
 
 <script>
@@ -1035,10 +1092,19 @@ dash.onData(() => {
 });
 
 // Sommaire
-document.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => {
-  const t = document.getElementById(b.dataset.goto);
-  if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}));
+window.mvOnglet = (nom, sauver = true) => {
+  document.querySelectorAll('[data-onglet]').forEach((el) => { el.hidden = !el.dataset.onglet.split(' ').includes(nom); });
+  document.querySelectorAll('[data-tab]').forEach((b) => { const on = b.dataset.tab === nom; b.classList.toggle('actif', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+  if (sauver) { try { localStorage.setItem('mspv-onglet-v1', nom); } catch {} }
+  window.mvState.onglet = nom;
+  requestAnimationFrame(() => ['carte', 'bars-niveaux', 'bars-territoires', 'st-bars', 'bilan-axes'].forEach((d) => dash.draw(d)));
+};
+document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { window.mvOnglet(b.dataset.tab); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
+(() => {
+  let n = ''; try { n = localStorage.getItem('mspv-onglet-v1') || ''; } catch {}
+  let donnees = false; try { donnees = !!localStorage.getItem('mspv-suivi-v1') || Object.keys(localStorage).some((k) => /msal|login\.windows/i.test(k)); } catch {}
+  window.mvOnglet(n || (donnees ? 'vue' : 'donnees'), false);
+})();
 
 // Chiffres
 dash.draw('kpi', (el) => {
@@ -1169,7 +1235,7 @@ window.mvOuvrirFiche = (finess) => {
   document.querySelectorAll('#fiche-contenu').forEach((c) => { c.hidden = !finess; });
   dash.draw('fv'); dash.draw('fv-lien'); dash.draw('engagement'); dash.draw('fiche-statut');
   const f = document.getElementById('fiche');
-  if (f && finess) f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (f && finess) { if (window.mvState.onglet !== 'msp') window.mvOnglet('msp'); requestAnimationFrame(() => f.scrollIntoView({ behavior: 'smooth', block: 'start' })); }
 };
 
 // Tableau MSP par MSP
@@ -1312,7 +1378,7 @@ window.mvOuvrirBilan = (cle) => {
   document.querySelectorAll('#bilan-vide').forEach((p) => { p.hidden = true; });
   document.querySelectorAll('#bilan-contenu').forEach((c) => { c.hidden = false; });
   dash.draw('ae-historique'); dash.draw('bilan-titre'); dash.draw('bilan-axes'); dash.draw('bilan-detail');
-  const b = document.getElementById('bilan'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const b = document.getElementById('bilan'); if (b) { if (window.mvState.onglet !== 'autoeval') window.mvOnglet('autoeval'); requestAnimationFrame(() => b.scrollIntoView({ behavior: 'smooth', block: 'start' })); }
 };
 dash.draw('ae-historique', (tbody) => {
   const d = dash.data('autoevals_tableau');

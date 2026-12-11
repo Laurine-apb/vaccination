@@ -47,6 +47,8 @@ textarea.dash-input { resize: vertical; }
 .mv-statut-table th { white-space: nowrap; }
 .mv-fiche-statut { margin-top: var(--cds-gap-lg); }
 .mv-fiche-statut h4 { margin: 0 0 var(--cds-gap-xs); font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
+.mv-flux { display: flex; flex-direction: column; gap: 4px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); flex: 1 1 320px; }
+.mv-etape { margin: var(--cds-gap-md) 0 0; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); color: var(--mv-teal-strong); }
 .mv-reglages { margin-top: var(--cds-gap-md); }
 .mv-reglages summary { cursor: pointer; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-bottom: var(--cds-gap-sm); }
 .mv-statut { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
@@ -253,15 +255,40 @@ textarea.dash-input { resize: vertical; }
 
   <section id="donnees" class="mv-panel mv-import">
     <h2>Données du suivi</h2>
-    <p class="mv-note">Le tableau de bord lit directement la liste SharePoint « Suivi MSPV » avec votre compte Microsoft FEMAS. Aucune donnée n’est publiée sur ce site : chaque personne ne voit que ce que son compte l’autorise à lire dans SharePoint. Les auto-évaluations enregistrées ici sont partagées dans une liste SharePoint voisine.</p>
+    <p class="mv-note">Aucune donnée n’est publiée sur ce site : tout est lu dans votre navigateur et gardé sur cet ordinateur. À faire une fois, puis les données se rechargent à chaque ouverture.</p>
+    <h3 class="mv-etape">1. Connexion Microsoft (listes SharePoint)</h3>
+    <p class="mv-note">Connectez-vous avec votre compte FEMAS : la liste de suivi est lue en direct dans SharePoint, à chaque ouverture.</p>
     <div class="mv-import-row">
       <button type="button" class="mv-btn mv-btn-main" id="sp-connecter">Se connecter avec Microsoft</button>
       <button type="button" class="mv-btn" id="sp-actualiser" hidden>Actualiser</button>
       <button type="button" class="mv-btn" id="sp-deconnecter" hidden>Se déconnecter</button>
       <span class="mv-statut" id="statut-sp">Non connectée.</span>
     </div>
+    <h3 class="mv-etape">2. Réponses Jotform (statut vaccinal et auto-évaluations)</h3>
+    <p class="mv-note">Collez une clé API Jotform en lecture seule (Jotform → Paramètres → API → Créer une nouvelle clé). Les réponses des MSP sont ensuite lues directement dans Jotform, à chaque ouverture.</p>
+    <div class="mv-import-row">
+      <label class="mv-flux">Clé API Jotform<input class="dash-input" id="jotform-cle" type="password" autocomplete="off"></label>
+      <button type="button" class="mv-btn mv-btn-main" id="jotform-enregistrer">Enregistrer et charger</button>
+      <button type="button" class="mv-btn" id="jotform-actualiser">Actualiser</button>
+      <button type="button" class="mv-btn" id="jotform-oublier">Oublier la clé</button>
+    </div>
+    <p class="mv-statut" id="statut-jotform">Clé API Jotform non renseignée.</p>
     <details class="mv-reglages">
-      <summary>Paramètres SharePoint et import manuel</summary>
+      <summary>Paramètres SharePoint et autres modes de connexion</summary>
+      <div class="mv-import-row">
+        <label class="mv-flux">Adresse du flux Power Automate<input class="dash-input" id="flux-url" type="password" autocomplete="off" placeholder="https://…logic.azure.com/…"></label>
+        <button type="button" class="mv-btn" id="flux-enregistrer">Enregistrer et charger</button>
+        <button type="button" class="mv-btn" id="flux-actualiser">Actualiser</button>
+        <button type="button" class="mv-btn" id="flux-oublier">Oublier l’adresse</button>
+      </div>
+      <p class="mv-statut" id="statut-flux">Adresse du flux non renseignée.</p>
+      <p class="mv-note">Secours sans connexion Microsoft : importer un export Excel de la liste de suivi.</p>
+      <div class="mv-import-row">
+        <label class="mv-btn" for="fichier-suivi">Importer un export Excel</label>
+        <input type="file" id="fichier-suivi" accept=".xlsx,.xls,.csv" class="mv-file" hidden>
+        <button type="button" class="mv-btn" id="oublier-suivi">Oublier les données</button>
+        <span class="mv-statut" id="statut-suivi"></span>
+      </div>
       <div class="mv-ae-head">
         <label>Adresse SharePoint<input class="dash-input" id="sp-host" type="text" autocomplete="off"></label>
         <label>Chemin du site<input class="dash-input" id="sp-site" type="text" autocomplete="off"></label>
@@ -273,13 +300,6 @@ textarea.dash-input { resize: vertical; }
         <button type="button" class="mv-btn" id="sp-enregistrer-conf">Enregistrer les paramètres</button>
         <button type="button" class="mv-btn" id="sp-creer-jf">Créer la liste des réponses Jotform</button>
         <button type="button" class="mv-btn" id="sp-creer-statut">Créer la liste du statut vaccinal</button>
-      </div>
-      <p class="mv-note">Sans connexion Microsoft, vous pouvez toujours importer un export Excel de la liste : il est lu dans votre navigateur et gardé sur cet ordinateur.</p>
-      <div class="mv-import-row">
-        <label class="mv-btn" for="fichier-suivi">Importer un export Excel</label>
-        <input type="file" id="fichier-suivi" accept=".xlsx,.xls,.csv" class="mv-file" hidden>
-        <button type="button" class="mv-btn" id="oublier-suivi">Oublier les données</button>
-        <span class="mv-statut" id="statut-suivi"></span>
       </div>
     </details>
   </section>
@@ -1370,7 +1390,7 @@ dash.draw('bilan-detail', (el) => {
   document.getElementById('fichier-suivi').addEventListener('change', async (e) => {
     const f = e.target.files[0]; if (!f) return;
     statut('Lecture du fichier…');
-    try { const rows = await window.mvLireExport(f); const i = window.mvSite.chargerSuivi(rows, f.name); statut(`${rows.length} MSP engagées · ${f.name} · importé le ${fmt(i.le)}`); }
+    try { const rows = await window.mvLireExport(f); const i = window.mvSite.chargerSuivi(rows, f.name); statut(`${rows.length} MSP engagées · ${f.name} · importé le ${fmt(i.le)}`); if (window.mvJotform) setTimeout(window.mvJotform.charger, 300); }
     catch (err) { statut(`Import impossible : ${err.message}. Vérifiez qu’il s’agit bien de l’export de la liste « Suivi MSPV ».`); }
     e.target.value = '';
   });
@@ -1478,7 +1498,7 @@ dash.draw('fiche-statut', (el) => {
 (function () {
   const MSAL_CONFIG = {
     auth: {
-      clientId: 'fd945b81-274c-4ffc-9c60-67f17fb3d1ee',
+      clientId: '16a6b0f9-c84e-45c5-968b-599e21aa0bd4', // application « Tableau de bord MSP Vaccinées »
       authority: 'https://login.microsoftonline.com/2fd5f607-3a7c-4f83-bcf4-f93150a483d3',
       redirectUri: window.location.origin + window.location.pathname,
     },
@@ -1621,7 +1641,9 @@ dash.draw('fiche-statut', (el) => {
     const inconnues = [];
     window.mvGrille.forEach((ax) => ax.criteres.forEach((c) => {
       const brut = String(f[c.cle] || '').trim();
-      const o = c.options.find((x) => cleLib(x[0]) === cleLib(brut));
+      // libellé identique, sinon le plus proche (accords, ponctuation : « Pas mesuré » / « Pas mesurée »)
+      const proche = (x) => { const A = cleLib(x[0]).split(' '); const B = cleLib(brut).split(' '); const n = A.filter((w) => B.some((v) => v === w || (w.length > 3 && (v.startsWith(w) || w.startsWith(v))))).length; return n / Math.max(A.length, B.length); };
+      const o = c.options.find((x) => cleLib(x[0]) === cleLib(brut)) || (brut ? c.options.map((x) => ({ x, s: proche(x) })).filter((y) => y.s >= 0.75).sort((m, n) => n.s - m.s).map((y) => y.x)[0] : null);
       row[`r_${c.cle}`] = o ? o[0] : (brut ? `${brut} (réponse non reconnue)` : '—');
       row[`p_${c.cle}`] = o ? o[1] : 0;
       if (!o) inconnues.push(c.critere);
@@ -1632,9 +1654,12 @@ dash.draw('fiche-statut', (el) => {
   const etatJF = { attente: [], listeId: null };
   const chargerJF = async () => {
     const l = await trouverListe(conf().jotformList);
-    if (!l) { etatJF.listeId = null; etatJF.attente = []; window.mvSite.definirJotform({}); afficherAttente(); return null; }
+    if (!l) { etatJF.listeId = null; return null; }
     etatJF.listeId = l.id;
     const items = await tous(`/sites/${etat.siteId}/lists/${l.id}/items?$expand=fields&$top=999`);
+    return traiterJF(items);
+  };
+  const traiterJF = (items) => {
     const msp = (window.dash.data('msp').data || []);
     const dejaRattache = new Set(Object.values(window.mvSite.autoevals()).map((r) => r.jotform_id).filter(Boolean));
     const ok = {}; const attente = []; let nonReconnues = 0;
@@ -1723,7 +1748,7 @@ dash.draw('fiche-statut', (el) => {
   const RECO = [
     ['FINESS', /finess/], ['Periode', /periode/], ['DateRequetes', /date/], ['Transmetteur', /fonction|transmet|personne/],
     ['Pat018', /patient.*0.?18|0.?18.*patient/], ['Pat1126', /patient.*11.?26|11.?26.*patient/], ['Pat65', /patient.*65|65.*patient/], ['PatTotale', /patient.*total|total.*patient/],
-    ['MeningoACWY', /mening.*(acwy|a.?c.?w.?y)/], ['MeningoB', /mening.*\bb\b/], ['DTPc', /dtp/], ['ROR', /\bror\b/], ['HepatiteB', /hepatite|hep.?b/],
+    ['MeningoACWY', /mening.*(acwy|a\W*c\W*w\W*y)/], ['MeningoB', /mening.*\bb\b/], ['DTPc', /dtp/], ['ROR', /\bror\b/], ['HepatiteB', /hepatite|hep.?b/],
     ['Pneumo65', /pneumo.*65/], ['Pneumo', /pneumo/], ['Zona65', /zona/], ['VRS65', /\bvrs\b/], ['HPV', /\bhpv\b|papillo/],
     ['Commentaire', /comment/], ['NomMSP', /nom.*msp|^msp$/],
   ];
@@ -1755,8 +1780,13 @@ dash.draw('fiche-statut', (el) => {
     if (!r) { etatST.listeId = null; etatST.attente = []; afficherAttenteStatut(); return null; }
     etatST.listeId = r.liste.id; etatST.siteId = r.siteId;
     const cols = await tous(`/sites/${r.siteId}/lists/${r.liste.id}/columns?$select=name,displayName,hidden&$top=500`);
-    etatST.carte = carteColonnes(cols.filter((c) => !c.hidden));
     const items = await tous(`/sites/${r.siteId}/lists/${r.liste.id}/items?$expand=fields&$top=999`);
+    if (!items.length) return null;
+    return traiterStatut(cols.filter((c) => !c.hidden), items);
+  };
+  const traiterStatut = (cols, items) => {
+    etatST.dernier = { cols, items };
+    etatST.carte = carteColonnes(cols);
     const lies = lireLiens();
     const msp = (window.dash.data('msp').data || []);
     const ok = new Map(); const attente = [];
@@ -1801,11 +1831,12 @@ dash.draw('fiche-statut', (el) => {
         try {
           const liens = lireLiens(); liens[a.row.jotform_id] = sel.value;
           try { localStorage.setItem('mspv-statut-liens-v1', JSON.stringify(liens)); } catch {}
-          if (etatST.carte.FINESS) {
+          if (etatST.carte.FINESS && etat.connecte && etatST.siteId) {
             try { await graph(`/sites/${etatST.siteId}/lists/${etatST.listeId}/items/${a.row.jotform_id}/fields`, { method: 'PATCH', body: JSON.stringify({ [etatST.carte.FINESS]: sel.value }) }); }
             catch (e) { console.warn('FINESS non inscrit dans SharePoint', e); }
           }
-          await chargerStatut();
+          if (etat.connecte) await chargerStatut();
+          else { etatST.dernier && traiterStatut(etatST.dernier.cols, etatST.dernier.items); }
         } catch (e) { b.disabled = false; echec(e); }
       };
       ligne.append(t, sel, b); z.append(ligne);
@@ -1834,6 +1865,7 @@ dash.draw('fiche-statut', (el) => {
     catch (e) { console.warn(e); stTxt = ' · statut vaccinal illisible'; }
     const h = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
     statut(`Connectée en tant que ${etat.compte.username} · ${n} MSP engagées lues dans « ${conf().listName} » à ${h}${ae}${jfTxt}${stTxt}`);
+    if (window.mvJotform) window.mvJotform.charger();
   };
   const echec = (e) => {
     const m = String(e && e.message || e);
@@ -1844,6 +1876,8 @@ dash.draw('fiche-statut', (el) => {
   };
 
   window.mvSP = {
+    traiterStatut: (cols, items) => traiterStatut(cols, items),
+    traiterJF: (items) => traiterJF(items),
     connecte: () => etat.connecte && !!etat.listeAE,
     enregistrer: async (cle, row) => { if (etat.connecte && etat.listeAE) await envoyerAE(cle, row); },
   };
@@ -2138,6 +2172,202 @@ dash.draw('fiche-statut', (el) => {
     const rows = [...D('msp')].sort((a, b) => a.msp.localeCompare(b.msp));
     s.replaceChildren(new Option('Choisir une MSP…', ''), ...rows.map((r) => new Option(r.msp, r.finess)));
     s.value = rows.some((r) => r.finess === cur) ? cur : '';
+  });
+})();
+</script>
+<script>
+// Lecture des listes SharePoint via un flux Power Automate (sans application Azure)
+(function () {
+  const CLE = 'mspv-flux-url-v1';
+  const lireUrl = () => { try { return localStorage.getItem(CLE) || ''; } catch { return ''; } };
+  const statut = (t) => { const s = document.getElementById('statut-flux'); if (s) s.textContent = t; };
+  const lignes = (b) => { if (!b) return []; if (typeof b === 'string') { try { b = JSON.parse(b); } catch { return []; } } return b.value || (b.d && (b.d.results || b.d)) || (Array.isArray(b) ? b : []); };
+  const SYSTEME = new Set(['ContentType', 'Attachments', 'Modified', 'Created', 'Author', 'Editor', '_UIVersionString', 'Edit', 'LinkTitleNoMenu', 'LinkTitle', 'DocIcon', 'ItemChildCount', 'FolderChildCount', 'AppAuthor', 'AppEditor', 'ComplianceAssetId', '_ComplianceFlags', '_ComplianceTag', '_ComplianceTagWrittenTime', '_ComplianceTagUserId', '_IsRecord', 'ID']);
+  const champsUtiles = (champs, items) => {
+    const presents = new Set(); items.slice(0, 50).forEach((it) => Object.keys(it).forEach((k) => presents.add(k)));
+    const vus = new Map();
+    champs.forEach((c) => {
+      const n = c.InternalName || c.EntityPropertyName; const t = c.Title;
+      if (!n || !t || SYSTEME.has(n) || c.Hidden) return;
+      const cle = c.EntityPropertyName && presents.has(c.EntityPropertyName) ? c.EntityPropertyName : n;
+      if (!presents.has(cle) && !(c.TypeAsString === 'Location')) return;
+      if (!vus.has(t) || !presents.has(vus.get(t).name)) vus.set(t, { name: cle, displayName: t, type: c.TypeAsString });
+    });
+    return [...vus.values()];
+  };
+  const val = (v) => {
+    if (v === null || v === undefined) return null;
+    if (typeof v === 'object' && !Array.isArray(v)) { if (v.results) return val(v.results); if (v.Url) return v.Url; if ('Value' in v) return v.Value; if (v.DisplayName) return JSON.stringify(v); if (v.LookupValue) return v.LookupValue; }
+    if (Array.isArray(v)) return JSON.stringify(v.map((x) => (x && typeof x === 'object' ? x.LookupValue || x.Value || x.DisplayName || '' : x)));
+    if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(v)) return new Date(v);
+    return v;
+  };
+  const charger = async () => {
+    const url = lireUrl();
+    if (!url) { statut('Adresse du flux non renseignée.'); return; }
+    if (!/^https:\/\//i.test(url)) { statut('L’adresse du flux doit commencer par https://'); return; }
+    statut('Lecture des listes SharePoint via Power Automate…');
+    let rep;
+    try { const r = await fetch(url, { method: 'GET', cache: 'no-store' }); if (!r.ok) throw new Error(`erreur ${r.status}`); rep = await r.json(); }
+    catch (e) { statut(`Le flux n’a pas répondu (${e.message}). Vérifiez l’adresse, que le flux est activé et que l’action « Réponse » contient l’en-tête Access-Control-Allow-Origin.`); return; }
+    const out = [];
+    const sItems = lignes(rep.suivi_elements); const sChamps = lignes(rep.suivi_champs);
+    if (sItems.length) {
+      const cols = champsUtiles(sChamps, sItems);
+      try {
+        const rows = window.mvLireGrille([cols.map((c) => c.displayName), ...sItems.map((it) => cols.map((c) => val(it[c.name])))]);
+        window.mvSite.chargerSuivi(rows, 'SharePoint via Power Automate'); out.push(`${rows.length} MSP engagées`);
+      } catch (e) { out.push(`liste de suivi illisible (${e.message})`); }
+    } else out.push('liste de suivi vide ou absente');
+    const tItems = lignes(rep.statut_elements); const tChamps = lignes(rep.statut_champs);
+    if (tItems.length && window.mvSP && window.mvSP.traiterStatut) {
+      const cols = champsUtiles(tChamps, tItems);
+      const r = window.mvSP.traiterStatut(cols, tItems.map((it) => ({ id: String(it.Id ?? it.ID), createdDateTime: it.Created, fields: it })));
+      out.push(`${r.n} statut(s) vaccinal(aux)${r.attente ? `, dont ${r.attente} à rattacher` : ''}`);
+    } else if ('statut_elements' in rep) out.push('aucun statut vaccinal reçu');
+    const h = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    statut(`Données lues à ${h} · ${out.join(' · ')}`);
+  };
+  document.addEventListener('DOMContentLoaded', () => {
+    const champ = document.getElementById('flux-url');
+    if (champ) champ.value = lireUrl();
+    const enr = document.getElementById('flux-enregistrer');
+    if (enr) enr.addEventListener('click', () => { try { localStorage.setItem(CLE, champ.value.trim()); } catch {} charger(); });
+    const act = document.getElementById('flux-actualiser');
+    if (act) act.addEventListener('click', charger);
+    const ou = document.getElementById('flux-oublier');
+    if (ou) ou.addEventListener('click', () => { try { localStorage.removeItem(CLE); } catch {} if (champ) champ.value = ''; statut('Adresse du flux oubliée sur cet ordinateur.'); });
+    if (lireUrl()) charger();
+  });
+})();
+</script>
+<script>
+// Lecture directe des réponses Jotform (sans Power Automate ni Azure)
+(function () {
+  const CLE = 'mspv-jotform-cle-v1';
+  const FORM_STATUT = '263412702577053';
+  const FORM_AE = '251064181036347';
+  const HOTES = ['https://eu-api.jotform.com', 'https://api.jotform.com'];
+  const lireCle = () => { try { return localStorage.getItem(CLE) || ''; } catch { return ''; } };
+  const statut = (t) => { const s = document.getElementById('statut-jotform'); if (s) s.textContent = t; };
+  const sa = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’‘]/g, "'").toLowerCase();
+
+  // Appel de l’API : d’abord fetch, puis JSONP si le navigateur refuse l’accès croisé
+  const jsonp = (url) => new Promise((ok, ko) => {
+    const nom = `mvjf${Date.now()}${Math.floor(Math.random() * 1e6)}`;
+    const s = document.createElement('script');
+    const fin = () => { delete window[nom]; s.remove(); };
+    const t = setTimeout(() => { fin(); ko(new Error('délai dépassé')); }, 20000);
+    window[nom] = (d) => { clearTimeout(t); fin(); ok(d); };
+    s.onerror = () => { clearTimeout(t); fin(); ko(new Error('appel refusé')); };
+    s.src = `${url}&callback=${nom}`;
+    document.head.append(s);
+  });
+  const appel = async (chemin, cle) => {
+    let derniere;
+    for (const h of HOTES) {
+      const url = `${h}${chemin}${chemin.includes('?') ? '&' : '?'}apiKey=${encodeURIComponent(cle)}`;
+      let d = null;
+      try { const r = await fetch(url, { cache: 'no-store' }); d = await r.json(); }
+      catch { try { d = await jsonp(url); } catch (e) { derniere = e; continue; } }
+      if (d && d.responseCode === 200) return d.content;
+      derniere = new Error(d && d.message ? d.message : 'réponse inattendue');
+      if (d && /not.*found|invalid.*form|eu/i.test(String(d.message || ''))) continue;
+      if (d && d.responseCode === 401) break;
+    }
+    throw derniere || new Error('Jotform injoignable');
+  };
+  const soumissions = async (form, cle) => {
+    const out = []; let offset = 0;
+    for (;;) {
+      const lot = await appel(`/form/${form}/submissions?limit=1000&offset=${offset}&orderby=created_at`, cle);
+      const l = (lot || []).filter((s) => s.status !== 'DELETED');
+      out.push(...l);
+      if (!lot || lot.length < 1000) break;
+      offset += 1000;
+    }
+    return out;
+  };
+  const texteReponse = (q) => {
+    if (!q || q.answer === undefined || q.answer === null) return '';
+    if (q.prettyFormat) return String(q.prettyFormat);
+    const a = q.answer;
+    if (Array.isArray(a)) return a.join(' ; ');
+    if (typeof a === 'object') return a.datetime || Object.values(a).filter((x) => typeof x === 'string').join(' ');
+    return String(a);
+  };
+  const estQuestion = (q) => q && q.answer !== undefined && !/^control_(calculation|head|text|divider|pagebreak|button|fileupload)$/.test(q.type || '')
+    && !/^(votre )?score/.test(sa(q.text));
+
+  // --- Statut vaccinal : les questions sont reconnues à leur intitulé
+  const traiterStatut = (subs) => {
+    const cols = new Map();
+    const items = subs.map((s) => {
+      const fields = {};
+      Object.entries(s.answers || {}).forEach(([qid, q]) => {
+        if (!estQuestion(q)) return;
+        cols.set(qid, { name: qid, displayName: q.text || '' });
+        fields[qid] = /date/.test(sa(q.text)) && q.answer && q.answer.datetime ? q.answer.datetime.slice(0, 10) : texteReponse(q);
+      });
+      const titre = Object.entries(s.answers || {}).find(([, q]) => /nom de la msp/.test(sa(q.text)));
+      fields.Title = titre ? texteReponse(titre[1]) : '';
+      return { id: String(s.id), createdDateTime: String(s.created_at || '').replace(' ', 'T'), fields };
+    });
+    return window.mvSP.traiterStatut([...cols.values()], items);
+  };
+
+  // --- Auto-évaluation : chaque critère de la grille retrouvé à l’intitulé de sa question Jotform
+  const CRIT = [['c01', /referents/], ['c02', /reunions dediees/], ['c03', /inscrite dans votre projet de sante/], ['c04', /equipe est investi/],
+    ['c05', /suivi pluridisciplinaire/], ['c06', /outils ou de procedures/], ['c07', /professionnels formes/], ['c08', /nombre d'actions/],
+    ['c09', /actions perennes/], ['c10', /acteurs du territoire/], ['c11', /reseaux sociaux/], ['c12', /aupres de votre patientele/],
+    ['c13', /s'articulent/], ['c14', /implication des usagers/], ['c15', /verifient si le statut/], ['c16', /information visible/],
+    ['c17', /maniere homogene/], ['c18', /alertes/], ['c19', /requetes vaccinales|retards vaccinaux/], ['c20', /mise a jour vaccinale/],
+    ['c21', /impact de vos actions/], ['c22', /reevalue/], ['c23', /discutez des resultats/], ['c24', /taux de vaccination/],
+    ['c25', /coordination entre professionnels/], ['c26', /satisfaction des patients/]];
+  const AUTRES = [['FINESS', /finess/], ['Identite', /personne remplissant/], ['DateRemplissage', /date de remplissage/], ['ActionsRealisees', /actions realisees/],
+    ['ActionsReussies', /ont bien fonctionne/], ['Defis', /defis/], ['PistesAmelioration', /^pistes d'amelioration/], ['ProjetsAnneeSuivante', /annee suivante/],
+    ['NouvellesThematiques', /nouvelle\(s\) thematique|nouvelles? thematique/], ['Partenariats', /renforcement des partenariats/], ['Suggestions', /autres suggestions/], ['Title', /^nom de la msp/]];
+  const traiterAE = (subs) => {
+    const items = subs.map((s) => {
+      const f = {};
+      Object.values(s.answers || {}).forEach((q) => {
+        if (!estQuestion(q)) return;
+        const t = sa(q.text);
+        const c = CRIT.find(([k, re]) => !f[k] && re.test(t));
+        if (c) { f[c[0]] = texteReponse(q); return; }
+        const o = AUTRES.find(([k, re]) => !f[k] && re.test(t));
+        if (o) f[o[0]] = o[0] === 'DateRemplissage' && q.answer && q.answer.datetime ? q.answer.datetime.slice(0, 10) : texteReponse(q);
+      });
+      return { id: String(s.id), createdDateTime: String(s.created_at || '').replace(' ', 'T'), fields: f };
+    });
+    return window.mvSP.traiterJF(items);
+  };
+
+  const charger = async () => {
+    const cle = lireCle();
+    if (!cle) { statut('Clé API Jotform non renseignée.'); return; }
+    if (!(window.dash.data('msp').data || []).length) { statut('En attente de la liste de suivi : connectez-vous avec Microsoft (étape 1) pour que les réponses Jotform soient rattachées aux MSP.'); return; }
+    statut('Lecture des réponses Jotform…');
+    const out = [];
+    try { const r = traiterStatut(await soumissions(FORM_STATUT, cle)); out.push(`${r.n} statut(s) vaccinal(aux)${r.attente ? `, dont ${r.attente} à rattacher` : ''}`); }
+    catch (e) { out.push(`statut vaccinal illisible (${e.message})`); }
+    try { const r = traiterAE(await soumissions(FORM_AE, cle)); out.push(`${r.n} auto-évaluation(s)${r.attente ? `, dont ${r.attente} à rattacher` : ''}${r.nonReconnues ? ` (${r.nonReconnues} avec une réponse non reconnue)` : ''}`); }
+    catch (e) { out.push(`auto-évaluations illisibles (${e.message})`); }
+    const h = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    statut(`Jotform lu à ${h} · ${out.join(' · ')}`);
+  };
+  window.mvJotform = { charger };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const champ = document.getElementById('jotform-cle');
+    if (champ) champ.value = lireCle();
+    const enr = document.getElementById('jotform-enregistrer');
+    if (enr) enr.addEventListener('click', () => { try { localStorage.setItem(CLE, champ.value.trim()); } catch {} charger(); });
+    const act = document.getElementById('jotform-actualiser');
+    if (act) act.addEventListener('click', charger);
+    const ou = document.getElementById('jotform-oublier');
+    if (ou) ou.addEventListener('click', () => { try { localStorage.removeItem(CLE); } catch {} if (champ) champ.value = ''; statut('Clé Jotform oubliée sur cet ordinateur.'); });
+    if (lireCle()) setTimeout(charger, 400);
   });
 })();
 </script>

@@ -298,18 +298,36 @@ html body .mv-onglets button { padding: 12px 14px; } }
 @media print {
 html body .mv-onglets { display: none; } }
 
+
+/* En-tête façon MSP Sans Tabac */
+html body .mv-entete { display: flex; align-items: center; gap: 14px 22px; flex-wrap: wrap; background: #fff; color: #26313c; padding: calc(12px + env(safe-area-inset-top, 0px)) 26px 12px; border-bottom: 1px solid var(--color-border-line); }
+html body .mv-entete-logo { height: 84px; width: auto; flex: none; }
+html body .mv-entete-texte { flex: 1 1 320px; min-width: 0; }
+html body .mv-entete h1 { margin: 0; font-family: inherit; font-size: 1.55rem; font-weight: 700; color: #176670; line-height: 1.2; }
+html body .mv-entete-sous { margin: 4px 0 0; font-size: .92rem; color: #5b6470; }
+html body .mv-entete-etat { margin: 6px 0 0; font-size: .88rem; color: #3c4650; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+html body .mv-point { width: 10px; height: 10px; border-radius: 50%; background: #b8c0ca; flex: none; }
+html body .mv-point.ok { background: #62BDA6; } html body .mv-point.attente { background: #e0a323; }
+html body .mv-lien { background: none; border: 0; padding: 0; font: inherit; color: #2569A8; text-decoration: underline; cursor: pointer; }
+html body .mv-entete-femas { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: .78rem; color: #3c4650; text-align: right; margin-left: auto; }
+html body .mv-entete-femas img { height: 58px; width: auto; filter: saturate(.45) contrast(.92) brightness(1.04); opacity: .9; }
+@media (prefers-color-scheme: dark) { html body .mv-entete { border-bottom-color: #dbe1ec; } }
+@media (max-width: 640px) { html body .mv-entete { padding: 10px 16px; } html body .mv-entete-logo { height: 60px; } html body .mv-entete h1 { font-size: 1.2rem; }
+  html body .mv-entete-femas { align-items: flex-start; text-align: left; margin-left: 0; } html body .mv-entete-femas img { height: 44px; } }
 </style>
 
 <div class="mv">
-  <header id="entete" class="mv-hero mv-bandeau">
-    <div class="mv-plaque">
-      <img class="mv-logo-mspv" src="logo_msp_vaccinees.png" alt="MSP Vaccinées – Je pense à moi et aux autres, je suis vacciné">
-      <img class="mv-logo-femas" src="logo_femas_hdf.png" alt="FEMAS Hauts-de-France – avec l’exercice coordonné">
+  <header id="entete" class="mv-entete">
+    <img class="mv-entete-logo" src="logo_msp_vaccinees.png" alt="MSP Vaccinées – Je pense à moi et aux autres, je suis vacciné">
+    <div class="mv-entete-texte">
+      <h1>Tableau de bord MSP Vaccinées</h1>
+      <p class="mv-entete-sous">Suivi de la démarche « MSP Vaccinées » et des contacts — FEMAS Hauts-de-France</p>
+      <p class="mv-entete-etat"><span class="mv-point" id="entete-point"></span><span id="entete-etat">Non connecté à SharePoint</span> <button type="button" class="mv-lien" id="entete-parametres">Paramètres</button></p>
     </div>
-    <div class="mv-hero-text">
-      <p class="mv-sub">FEMAS Hauts-de-France · suivi 2026</p>
-      <h1>Tableau de bord <em>MSP Vaccinées</em></h1>
-      <p class="mv-lead" data-read lang="fr"><b data-draw="kpi" data-source="kpis" data-field="msp_engagees" data-row="0">—</b> MSP engagées dans la démarche, dont <b data-draw="kpi" data-source="kpis" data-field="evaluees" data-row="0">—</b> auto-évaluées et <b data-draw="kpi" data-source="kpis" data-field="actions" data-row="0">—</b> avec des actions mises en place. <b data-draw="kpi" data-source="kpis" data-field="relances_retard" data-row="0">—</b> relance(s) programmée(s) sont dépassées sans rencontre depuis.</p>
+    <div class="mv-entete-femas">
+      <span>Dispositif créé et piloté par</span>
+      <img src="logo_femas_hdf.png" alt="FEMAS Hauts-de-France – avec l’exercice coordonné">
+      <span>avec le soutien de l’ARS Hauts-de-France</span>
     </div>
   </header>
   <nav class="mv-onglets" id="sommaire" aria-label="Onglets" role="tablist">
@@ -779,6 +797,7 @@ window.MSPV_CONTOURS = {"type":"FeatureCollection","features":[{"type":"Feature"
       const info = { rows, fichier: nomFichier, le: new Date().toISOString() };
       ecrire(CLE_SUIVI, info);
       datasets.msp = { status: 'ok', data: rows }; rafraichir();
+      if (window.mvMajEntete) window.mvMajEntete();
       return info;
     },
     infoSuivi: () => lire(CLE_SUIVI, null),
@@ -1582,6 +1601,7 @@ dash.draw('fiche-statut', (el) => {
   const statut = (t) => { const s = document.getElementById('statut-sp'); if (s) s.textContent = t; };
   const boutons = () => {
     const c = etat.connecte;
+    if (window.mvMajEntete) window.mvMajEntete(c ? `Connecté à SharePoint (${(etat.compte && (etat.compte.name || etat.compte.username)) || 'compte Microsoft'})` : null);
     document.querySelectorAll('#sp-connecter').forEach((b) => { b.hidden = c; });
     document.querySelectorAll('#sp-actualiser, #sp-deconnecter').forEach((b) => { b.hidden = !c; });
   };
@@ -2450,6 +2470,25 @@ dash.draw('fiche-statut', (el) => {
     const ou = document.getElementById('jotform-oublier');
     if (ou) ou.addEventListener('click', () => { try { localStorage.removeItem(CLE); } catch {} if (champ) champ.value = ''; statut('Clé Jotform oubliée sur cet ordinateur.'); });
     if (lireCle()) setTimeout(charger, 400);
+  });
+})();
+</script>
+<script>
+(function () {
+  let sp = null;
+  window.mvMajEntete = (texteSP) => {
+    if (texteSP !== undefined) sp = texteSP;
+    const t = document.getElementById('entete-etat'); const pt = document.getElementById('entete-point');
+    if (!t || !pt) return;
+    let info = null; try { info = JSON.parse(localStorage.getItem('mspv-suivi-v1') || 'null'); } catch {}
+    if (sp) { t.textContent = sp; pt.className = 'mv-point ok'; }
+    else if (info && info.rows) { t.textContent = `Données chargées (${info.rows.length} MSP) — non connecté à SharePoint`; pt.className = 'mv-point attente'; }
+    else { t.textContent = 'Non connecté à SharePoint'; pt.className = 'mv-point'; }
+  };
+  document.addEventListener('DOMContentLoaded', () => {
+    window.mvMajEntete();
+    const b = document.getElementById('entete-parametres');
+    if (b) b.addEventListener('click', () => { window.mvOnglet('donnees'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   });
 })();
 </script>

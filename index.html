@@ -1521,13 +1521,21 @@ dash.draw('fiche-statut', (el) => {
   };
   const msalPret = async () => {
     if (!window.msal) throw new Error('bibliothèque de connexion Microsoft non chargée');
-    if (!inst) { inst = new msal.PublicClientApplication(MSAL_CONFIG); await inst.initialize(); }
+    if (!inst) { nettoyer(); inst = new msal.PublicClientApplication(MSAL_CONFIG); await inst.initialize(); }
     return inst;
   };
+  // Efface une connexion restée « en cours » (fenêtre fermée, erreur précédente)
+  const nettoyer = () => {
+    [window.sessionStorage, window.localStorage].forEach((st) => {
+      try { Object.keys(st).filter((k) => /interaction\.status|interaction_status/i.test(k)).forEach((k) => st.removeItem(k)); } catch {}
+    });
+  };
+  let popupEnCours = null;
+  const popup = (fn) => { if (!popupEnCours) popupEnCours = fn().finally(() => { popupEnCours = null; }); return popupEnCours; };
   const jeton = async () => {
     const i = await msalPret();
     try { return (await i.acquireTokenSilent({ scopes: SCOPES, account: etat.compte })).accessToken; }
-    catch { return (await i.acquireTokenPopup({ scopes: SCOPES })).accessToken; }
+    catch { return (await popup(() => i.acquireTokenPopup({ scopes: SCOPES, account: etat.compte }))).accessToken; }
   };
   const graph = async (url, options = {}, essai = 1) => {
     const t = await jeton();
@@ -1869,7 +1877,9 @@ dash.draw('fiche-statut', (el) => {
   };
   const echec = (e) => {
     const m = String(e && e.message || e);
-    if (/AADSTS50011|redirect/i.test(m)) statut('Connexion refusée : l’adresse de ce site n’est pas encore autorisée dans l’application Azure AD FEMAS (voir README).');
+    if (/interaction_in_progress/i.test(m)) { nettoyer(); statut('Une connexion précédente était restée bloquée : elle vient d’être effacée. Rechargez la page puis cliquez à nouveau sur « Se connecter avec Microsoft ».'); }
+    else if (/consent|AADSTS65001|AADSTS90094/i.test(m)) statut('Votre organisation demande l’accord d’un administrateur Microsoft 365 pour cette application (consentement administrateur).');
+    else if (/AADSTS50011|redirect/i.test(m)) statut('Connexion refusée : l’adresse de ce site n’est pas encore autorisée dans l’application Azure AD FEMAS (voir README).');
     else if (/403|accessDenied/i.test(m)) statut('Accès refusé : votre compte n’a pas accès à cette liste SharePoint.');
     else if (/user_cancelled|popup/i.test(m)) statut('Connexion annulée ou fenêtre bloquée par le navigateur : autorisez les fenêtres pop-up pour ce site.');
     else statut(`Synchronisation impossible : ${m}`);
@@ -1887,7 +1897,13 @@ dash.draw('fiche-statut', (el) => {
       const i = await msalPret();
       const comptes = i.getAllAccounts();
       if (comptes.length) etat.compte = comptes[0];
-      else if (interactif) { statut('Connexion à votre compte Microsoft…'); etat.compte = (await i.loginPopup({ scopes: SCOPES })).account; }
+      else if (interactif) {
+        statut('Connexion à votre compte Microsoft…');
+        let r;
+        try { r = await popup(() => i.loginPopup({ scopes: SCOPES })); }
+        catch (e) { if (!/interaction_in_progress/.test(String(e && e.errorCode || e))) throw e; nettoyer(); r = await popup(() => i.loginPopup({ scopes: SCOPES })); }
+        etat.compte = r.account;
+      }
       else return;
       etat.connecte = true; boutons();
       await synchroniser();
